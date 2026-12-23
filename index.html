@@ -274,16 +274,15 @@ html[data-contrast="high"] #dwellTip {
 }
 
 .brand-mark {
-  width: 38px;
-  height: 38px;
-  padding: 4px;
-  border-radius: 11px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
   display: grid;
   place-items: center;
-  background: var(--surface-inset);
-  border: 1px solid var(--border);
   flex-shrink: 0;
-  box-shadow: var(--inner-glow);
 }
 
 .brand-mark img {
@@ -291,12 +290,23 @@ html[data-contrast="high"] #dwellTip {
   height: 100%;
   object-fit: contain;
   display: block;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 42%, transparent));
+  transition: filter var(--ease-ui), transform var(--ease-ui);
+}
+
+.brand:hover .brand-mark img {
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 62%, transparent));
+  transform: scale(1.03);
 }
 
 html[data-contrast="high"] .brand-mark {
-  background: var(--bg);
-  border: 1.5px solid var(--border);
+  background: transparent;
+  border: none;
   box-shadow: none;
+}
+
+html[data-contrast="high"] .brand-mark img {
+  filter: none;
 }
 
 .brand-title {
@@ -1710,10 +1720,8 @@ html[data-contrast="high"] .dock-btn.active {
 <div class="app-shell">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-<div class="brand-mark">
-  <img src="logo.png" alt="AegisTwin logo" />
-</div>
+      <div class="brand-mark">
+        <img src="logo.png" alt="AegisTwin logo" />
       </div>
       <div>
         <div class="brand-title" data-desc="AegisTwin processes all accounting forensics, cashflow flows, and Monte Carlo simulations directly inside local browser memory.">
