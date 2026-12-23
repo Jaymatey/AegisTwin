@@ -4,6 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>AegisTwin — Zero-Knowledge Financial Digital Twin</title>
+<link rel="icon" type="image/png" href="logo.png" />
+<link rel="apple-touch-icon" href="logo.png" />
 <style>
 :root {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
@@ -272,20 +274,28 @@ html[data-contrast="high"] #dwellTip {
 }
 
 .brand-mark {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
+  padding: 4px;
   border-radius: 11px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2) 60%, var(--accent-3));
-  color: #ffffff;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
   flex-shrink: 0;
-  box-shadow: 0 6px 16px -6px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: var(--inner-glow);
+}
+
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 html[data-contrast="high"] .brand-mark {
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--bg);
+  border: 1.5px solid var(--border);
   box-shadow: none;
 }
 
@@ -1701,10 +1711,9 @@ html[data-contrast="high"] .dock-btn.active {
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2L4 5v6c0 5.5 3.4 10.6 8 12 4.6-1.4 8-6.5 8-12V5l-8-3z"/>
-          <path d="M9 12l2 2 4-4"/>
-        </svg>
+<div class="brand-mark">
+  <img src="logo.png" alt="AegisTwin logo" />
+</div>
       </div>
       <div>
         <div class="brand-title" data-desc="AegisTwin processes all accounting forensics, cashflow flows, and Monte Carlo simulations directly inside local browser memory.">
