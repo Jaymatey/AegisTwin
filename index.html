@@ -329,6 +329,7 @@ html[data-contrast="high"] .live-dot {
 
 .ctrl-btn, .ctrl-select {
   appearance: none;
+  -webkit-appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -338,37 +339,67 @@ html[data-contrast="high"] .live-dot {
   border-radius: 10px;
   border: 1px solid var(--border);
   border-top-color: var(--border-top);
-  background: var(--glass);
+  background-color: var(--glass);
   color: var(--text);
   font: 500 0.8rem/1 var(--font-sans);
   cursor: pointer;
   white-space: nowrap;
   box-shadow: var(--inner-glow);
-  transition: background-color var(--ease-ui), border-color var(--ease-ui), color var(--ease-ui), transform var(--ease-ui);
+  transition: background-color var(--ease-ui), border-color var(--ease-ui), color var(--ease-ui), box-shadow var(--ease-ui), transform var(--ease-ui);
 }
 
-.ctrl-btn:hover, .ctrl-select:hover {
-  background: var(--glass-hover);
+.ctrl-btn:hover:not(:disabled):not(.active), .ctrl-select:hover:not(:disabled) {
+  background-color: var(--glass-hover);
   border-color: var(--border-hover);
+  border-top-color: var(--border-hover);
 }
 
-.ctrl-btn:active {
+.ctrl-btn:active:not(:disabled) {
   transform: scale(0.975);
 }
 
-.ctrl-btn:focus-visible, .ctrl-select:focus-visible, .tab-btn:focus-visible, .dl-btn:focus-visible, .pill-btn:focus-visible, .dock-btn:focus-visible, .sub-toggle:focus-visible, .row-del:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.ctrl-btn:disabled, .ctrl-select:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.ctrl-btn:focus-visible, .ctrl-select:focus-visible, .tab-btn:focus-visible, .dl-btn:focus-visible, .pill-btn:focus-visible, .dock-btn:focus-visible, .sub-toggle:focus-visible, .row-del:focus-visible, .cat-select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+html[data-contrast="high"] .ctrl-btn:focus-visible,
+html[data-contrast="high"] .ctrl-select:focus-visible,
+html[data-contrast="high"] .tab-btn:focus-visible,
+html[data-contrast="high"] .dl-btn:focus-visible,
+html[data-contrast="high"] .pill-btn:focus-visible,
+html[data-contrast="high"] .dock-btn:focus-visible,
+html[data-contrast="high"] .sub-toggle:focus-visible,
+html[data-contrast="high"] .row-del:focus-visible,
+html[data-contrast="high"] .cat-select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 .ctrl-btn.active {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, var(--glass-strong));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 36%, transparent), var(--inner-glow);
+  border-top-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 16%, var(--glass-strong));
+  box-shadow: var(--inner-glow);
 }
 
-html[data-contrast="high"] .ctrl-btn.active {
-  background: var(--accent);
+.ctrl-btn.active:hover:not(:disabled) {
+  border-color: var(--accent);
+  border-top-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 24%, var(--glass-strong));
+}
+
+html[data-contrast="high"] .ctrl-btn.active,
+html[data-contrast="high"] .ctrl-btn.active:hover:not(:disabled) {
+  background-color: var(--accent);
   color: var(--bg);
   border-color: var(--accent);
   box-shadow: none;
@@ -467,12 +498,14 @@ html[data-theme="light"] .icon-moon { opacity: 0; transform: rotate(60deg) scale
   color: var(--text-muted);
 }
 
-.tab-btn:hover {
+.tab-btn:hover:not(.active) {
   color: var(--text);
   background: var(--glass-hover);
+  border-color: var(--border);
 }
 
-.tab-btn.active {
+.tab-btn.active,
+.tab-btn.active:hover {
   color: var(--text);
   background: var(--glass-strong);
   border-color: var(--border-hover);
@@ -486,7 +519,8 @@ html[data-theme="light"] .icon-moon { opacity: 0; transform: rotate(60deg) scale
   color: var(--accent);
 }
 
-html[data-contrast="high"] .tab-btn.active {
+html[data-contrast="high"] .tab-btn.active,
+html[data-contrast="high"] .tab-btn.active:hover {
   background: var(--accent);
   color: var(--bg);
   border-color: var(--accent);
@@ -895,7 +929,7 @@ html[data-contrast="high"] .badge {
   transition: background-color var(--ease-ui), border-color var(--ease-ui), color var(--ease-ui), transform var(--ease-ui);
 }
 
-.pill-btn:hover {
+.pill-btn:hover:not(.active) {
   color: var(--text);
   border-color: var(--border-hover);
   background: var(--glass-hover);
@@ -911,9 +945,17 @@ html[data-contrast="high"] .badge {
   background: color-mix(in srgb, var(--accent) 18%, var(--glass));
 }
 
-html[data-contrast="high"] .pill-btn.active {
+.pill-btn.active:hover {
+  color: var(--text);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 26%, var(--glass));
+}
+
+html[data-contrast="high"] .pill-btn.active,
+html[data-contrast="high"] .pill-btn.active:hover {
   background: var(--accent);
   color: var(--bg);
+  border-color: var(--accent);
 }
 
 .slider-group {
@@ -1175,13 +1217,19 @@ input[type="range"]::-moz-range-thumb {
 .sub-toggle:hover {
   border-color: var(--bad);
   color: var(--bad);
-  background: color-mix(in srgb, var(--bad) 10%, var(--glass));
+  background: color-mix(in srgb, var(--bad) 12%, var(--glass));
 }
 
 .sub-card.killed .sub-toggle {
   border-color: var(--good);
   color: var(--good);
   background: color-mix(in srgb, var(--good) 10%, var(--glass));
+}
+
+.sub-card.killed .sub-toggle:hover {
+  border-color: var(--good);
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 20%, var(--glass));
 }
 
 .toolbar {
@@ -1197,15 +1245,50 @@ input[type="range"]::-moz-range-thumb {
   padding: 0 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  background: var(--surface-inset);
+  background-color: var(--surface-inset);
   color: var(--text);
   font: 500 0.82rem/1 var(--font-sans);
   min-width: 0;
-  transition: border-color var(--ease-ui);
+  transition: border-color var(--ease-ui), background-color var(--ease-ui), box-shadow var(--ease-ui);
+}
+
+.select-input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 30px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity var(--ease-ui);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
 }
 
 .text-input:hover, .select-input:hover {
   border-color: var(--border-hover);
+  background-color: var(--glass-hover);
 }
 
 .select-input option {
@@ -1214,9 +1297,16 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .text-input:focus, .select-input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+html[data-contrast="high"] .text-input:focus,
+html[data-contrast="high"] .select-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 .quick-add {
@@ -1302,13 +1392,26 @@ table.ledger tbody tr:hover {
 }
 
 .cat-select {
+  appearance: none;
+  -webkit-appearance: none;
   height: 30px;
-  padding: 0 8px;
+  padding: 0 24px 0 9px;
   border-radius: 7px;
   border: 1px solid var(--border);
-  background: var(--glass);
+  background-color: var(--glass);
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 11px) 50%, calc(100% - 7px) 50%;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
   color: var(--text);
   font: 500 0.76rem/1 var(--font-sans);
+  cursor: pointer;
+  transition: border-color var(--ease-ui), background-color var(--ease-ui), box-shadow var(--ease-ui);
+}
+
+.cat-select:hover {
+  border-color: var(--border-hover);
+  background-color: var(--glass-hover);
 }
 
 .cat-select option {
@@ -1618,7 +1721,7 @@ html[data-contrast="high"] .dock-btn.active {
     <button class="tab-btn" type="button" data-tab="subs" data-desc="Recurring charge detector with 10-year compounded opportunity cost and interactive Kill-Switch linked directly to the Stress-Tester.">
       <span class="tab-idx">4</span> Subscription Radar
     </button>
-    <button class="tab-btn" type="button" data-tab="ledger" data-desc="Local RFC-4180 CSV importer, Quick Add transaction bar, and an on-device Naive Bayes classifier that learns from every re-categorization.">
+    <button class="tab-btn" type="button" data-tab="ledger" data-desc="Local RFC-4180 CSV importer, Quick Add transaction bar, and deterministic Smart Rules with exact merchant memory.">
       <span class="tab-idx">5</span> Smart Ledger
     </button>
   </nav>
@@ -1986,8 +2089,8 @@ html[data-contrast="high"] .dock-btn.active {
         <article class="panel stagger">
           <div class="panel-header">
             <div class="panel-title-group">
-              <h2 class="panel-title" data-desc="Search, sort, add, or import transactions locally. Re-categorizing any row immediately retrains the in-browser Laplace-smoothed Naive Bayes classifier.">Smart Ledger & Local CSV Importer</h2>
-              <p id="nbStatus" class="panel-sub">On-device Naive Bayes model active</p>
+              <h2 class="panel-title" data-desc="Search, sort, add, or import transactions locally. Re-categorizing any row saves an exact merchant override for instant future accuracy.">Smart Ledger & Local CSV Importer</h2>
+              <p id="nbStatus" class="panel-sub">Deterministic Smart Rules active</p>
             </div>
             <div class="header-actions">
               <button class="dl-btn" type="button" data-export="ledger-csv" title="Download Ledger as CSV">
@@ -2014,7 +2117,7 @@ html[data-contrast="high"] .dock-btn.active {
             <input id="qaDesc" class="text-input" type="text" placeholder="Merchant or description (auto-classified)" required aria-label="Description" />
             <input id="qaAmt" class="text-input" type="number" step="0.01" placeholder="-45.00" required aria-label="Amount (negative for expense, positive for income)" />
             <select id="qaCat" class="select-input" aria-label="Category">
-              <option value="AUTO">Auto-Classify (AI)</option>
+              <option id="qaAutoOpt" value="AUTO">Auto-Classify</option>
             </select>
             <button class="ctrl-btn active" type="submit">Add Row</button>
           </form>
@@ -2025,6 +2128,9 @@ html[data-contrast="high"] .dock-btn.active {
               <option value="ALL">All Categories</option>
             </select>
             <span id="ledgerCount" class="badge info">0 rows</span>
+            <button id="btnPagePrev" class="ctrl-btn" type="button" style="height:32px;padding:0 10px;">Prev</button>
+            <span id="ledgerPageInfo" class="badge">1 / 1</span>
+            <button id="btnPageNext" class="ctrl-btn" type="button" style="height:32px;padding:0 10px;">Next</button>
           </div>
 
           <div class="table-scroll">
@@ -2033,7 +2139,7 @@ html[data-contrast="high"] .dock-btn.active {
                 <tr>
                   <th data-sort="date" class="sorted" data-desc="Sort ledger chronologically by transaction date.">Date ▼</th>
                   <th data-sort="desc" data-desc="Sort alphabetically by cleaned merchant or transaction description.">Merchant / Description</th>
-                  <th data-sort="category" data-desc="Assign or correct category to retrain the local Naive Bayes classifier live.">Category</th>
+                  <th data-sort="category" data-desc="Assign or correct category to save an exact merchant rule locally.">Category</th>
                   <th data-sort="amount" style="text-align:right;" data-desc="Sort numerically by signed transaction amount (inflow positive, outflow negative).">Amount</th>
                   <th style="width:42px; cursor:default;" aria-label="Remove row"></th>
                 </tr>
@@ -2118,10 +2224,27 @@ html[data-contrast="high"] .dock-btn.active {
   const CATEGORIES = [
     'Income', 'Housing', 'Food & Dining', 'Software & SaaS',
     'Utilities', 'Transport', 'Healthcare', 'Debt & Loans',
-    'Operations', 'Entertainment', 'Shopping', 'Other'
+    'Taxes & Fees', 'Operations', 'Entertainment', 'Shopping',
+    'Transfers & Banking', 'Other'
   ];
 
-  const ESSENTIAL_CATS = new Set(['Housing', 'Utilities', 'Healthcare', 'Debt & Loans', 'Operations']);
+  const ESSENTIAL_CATS = new Set(['Housing', 'Utilities', 'Healthcare', 'Debt & Loans', 'Taxes & Fees', 'Operations']);
+
+  // High-precision word-boundary rules evaluated in priority order (zero random guessing)
+  const CLASSIFIER_RULES = [
+    ['Housing', /\b(rent|lease|mortgage|landlord|apartment|lofts?|condo|hoa|housing|society\s+maint|property\s+mgmt)\b/i],
+    ['Debt & Loans', /\b(loan|emi|interest|student\s+loan|credit\s+card|cc\s+bill|debt|installment|repayment|financing)\b/i],
+    ['Taxes & Fees', /\b(tax|taxes|gst|vat|tds|irs|commission|bank\s+fee|service\s+charge|wire\s+fee|overdraft|late\s+fee|penalty|stamp\s+duty)\b/i],
+    ['Transfers & Banking', /\b(imps|neft|rtgs|upi|wire|transfer|atm|cash|cheque|check|reversal|self\s+transfer|bank\s+transfer|ach\s+transfer)\b/i],
+    ['Healthcare', /\b(hospital|clinic|doctor|pharmacy|medical|medicine|dental|dentist|vision|optical|health|diagnostics|lab|gym|fitness|workout|apollo|cvs|walgreens)\b/i],
+    ['Utilities', /\b(electric|electricity|power|grid|water\s+bill|gas\s+bill|internet|broadband|fiber|fiberline|wifi|telecom|cellular|mobile|airtel|jio|verizon|comcast|utility|utilities|phone\s+bill|recharge|bills?)\b/i],
+    ['Software & SaaS', /\b(saas|cloud|cloudhost|aws|azure|gcp|github|figma|adobe|creative\s+cloud|notion|slack|zoom|openai|chatgpt|anthropic|hosting|domain|erp|crm|analytics|software|app\s+store|google\s+play|icloud|dropbox|cloud\s+storage)\b/i],
+    ['Food & Dining', /\b(grocery|groceries|supermarket|restaurant|cafe|coffee|roasters?|dining|bakery|pizza|burger|sushi|food|starbucks|mcdonald|chipotle|whole\s+foods|whole\s+harvest|trader\s+market|trader\s+joe|zomato|swiggy|ubereats|doordash|grubhub|instacart|blinkit|zepto|dmart|takeout|delivery)\b/i],
+    ['Transport', /\b(uber|lyft|ola|rapido|taxi|cab|fuel|petrol|diesel|gas\s+station|shell|chevron|exxon|transit|metro\s+rail|rail|train|bus|flight|airline|parking|toll|fastag|fleet|auto\s+repair)\b/i],
+    ['Operations', /\b(payroll|contractors?|vendor|supplier|consulting|invoice|inv|packaging|logistics|freight|courier|shipping|fedex|ups|dhl|equipment|office\s+supplies|camera\s+lens)\b/i],
+    ['Entertainment', /\b(netflix|spotify|youtube|disney|hulu|hbo|prime\s+video|stream|streamflx|cinema|movie|theater|concert|ticket|music|bookmyshow|steam|playstation|xbox|nintendo|games?)\b/i],
+    ['Shopping', /\b(amazon|flipkart|walmart|target|costco|ikea|best\s+buy|electronics|flagship\s+store|apparel|clothing|fashion|shoes|nike|zara|mall|store|retail|merch|shop|shopping|purchase|myntra|debit\s+card)\b/i]
+  ];
   const BENFORD_EXPECTED = [0, 30.103, 17.609, 12.494, 9.691, 7.918, 6.695, 5.799, 5.115, 4.576];
   const DWELL_DELAY_MS = 1000;
 
@@ -2149,6 +2272,7 @@ html[data-contrast="high"] .dock-btn.active {
     ledgerSort: { key: 'date', dir: -1 },
     ledgerSearch: '',
     ledgerCat: 'ALL',
+    ledgerPage: 1,
     mcParams: {
       initial: 25000,
       contrib: 1200,
@@ -2163,7 +2287,7 @@ html[data-contrast="high"] .dock-btn.active {
     mcDirty: true,
     mcRunId: 0,
     analytics: null,
-    nb: { vocab: new Set(), classDocs: {}, classTokens: {}, tokenCounts: {}, totalDocs: 0 },
+    merchantRules: (() => { try { return JSON.parse(localStorage.getItem('aegis_merchant_rules') || '{}'); } catch (_) { return {}; } })(),
     hover: { trend: -1, mc: -1, hist: -1, benford: -1 },
     theme: safeStorageGet('aegis_theme', 'dark'),
     contrast: safeStorageGet('aegis_contrast', 'standard')
@@ -2317,58 +2441,46 @@ html[data-contrast="high"] .dock-btn.active {
     return { rows, initial: 6500, contrib: 650 };
   }
 
-  function tokenize(text) {
-    return String(text || '')
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .split(/\s+/)
-      .filter((t) => t.length > 1 && !/^\d+$/.test(t));
+  function saveMerchantRule(desc, category) {
+    const key = normalizeMerchant(desc);
+    if (!key || !CATEGORIES.includes(category)) return;
+    state.merchantRules[key] = category;
+    try { localStorage.setItem('aegis_merchant_rules', JSON.stringify(state.merchantRules)); } catch (_) {}
+    updateClassifierStatus();
   }
 
-  function trainNaiveBayes(rows) {
-    const nb = { vocab: new Set(), classDocs: {}, classTokens: {}, tokenCounts: {}, totalDocs: 0 };
-    for (let i = 0; i < rows.length; i++) {
-      const r = rows[i];
-      if (!r.category || r.category === 'Other') continue;
-      nb.totalDocs++;
-      nb.classDocs[r.category] = (nb.classDocs[r.category] || 0) + 1;
-      if (!nb.tokenCounts[r.category]) nb.tokenCounts[r.category] = {};
-      const toks = tokenize(r.desc);
-      for (let j = 0; j < toks.length; j++) {
-        const t = toks[j];
-        nb.vocab.add(t);
-        nb.tokenCounts[r.category][t] = (nb.tokenCounts[r.category][t] || 0) + 1;
-        nb.classTokens[r.category] = (nb.classTokens[r.category] || 0) + 1;
-      }
-    }
-    state.nb = nb;
-    $('nbStatus').textContent = `On-device Naive Bayes active • ${nb.vocab.size} learned tokens across ${Object.keys(nb.classDocs).length} categories`;
+  function updateClassifierStatus() {
+    const customCount = Object.keys(state.merchantRules).length;
+    $('nbStatus').textContent = `Smart Rules active • ${CLASSIFIER_RULES.length} deterministic category rule sets${customCount ? ` + ${customCount} custom merchant override${customCount === 1 ? '' : 's'}` : ''}`;
   }
 
   function predictCategory(desc, amount) {
-    if (amount > 0) return 'Income';
-    const nb = state.nb;
-    const classes = Object.keys(nb.classDocs).filter((c) => c !== 'Income');
-    if (!classes.length) return 'Other';
-    const toks = tokenize(desc);
-    const V = Math.max(nb.vocab.size, 1);
-    let bestCat = 'Other';
-    let bestScore = -Infinity;
-    for (let i = 0; i < classes.length; i++) {
-      const cat = classes[i];
-      let logP = Math.log((nb.classDocs[cat] + 1) / (nb.totalDocs + classes.length));
-      const denom = (nb.classTokens[cat] || 0) + V;
-      const counts = nb.tokenCounts[cat];
-      for (let j = 0; j < toks.length; j++) {
-        const count = (counts && counts[toks[j]]) || 0;
-        logP += Math.log((count + 1) / denom);
-      }
-      if (logP > bestScore) {
-        bestScore = logP;
-        bestCat = cat;
-      }
+    const num = Number(amount);
+    const key = normalizeMerchant(desc);
+    if (key && state.merchantRules[key]) {
+      if (Number.isFinite(num) && num > 0 && state.merchantRules[key] !== 'Income') return 'Income';
+      return state.merchantRules[key];
     }
-    return bestCat;
+    if (Number.isFinite(num) && num > 0) return 'Income';
+    const text = String(desc || '').trim();
+    if (!text) return 'Other';
+    for (let i = 0; i < CLASSIFIER_RULES.length; i++) {
+      if (CLASSIFIER_RULES[i][1].test(text)) return CLASSIFIER_RULES[i][0];
+    }
+    return 'Other';
+  }
+
+  function updateQuickAddAutoPreview() {
+    const opt = $('qaAutoOpt');
+    if (!opt) return;
+    const desc = $('qaDesc').value.trim();
+    const rawAmt = $('qaAmt').value.trim();
+    const amt = rawAmt === '' ? -1 : Number(rawAmt);
+    if (!desc && rawAmt === '') {
+      opt.textContent = 'Auto-Classify';
+    } else {
+      opt.textContent = `Auto → ${predictCategory(desc, Number.isFinite(amt) ? amt : -1)}`;
+    }
   }
 
   function normalizeMerchant(desc) {
@@ -2528,8 +2640,10 @@ html[data-contrast="high"] .dock-btn.active {
     }
 
     expenses.sort((a, b) => a.ts - b.ts);
-    for (let i = 0; i < expenses.length; i++) {
-      for (let j = i + 1; j < expenses.length; j++) {
+    let dupCount = 0;
+    for (let i = 0; i < expenses.length && dupCount < 300; i++) {
+      const limit = Math.min(expenses.length, i + 40);
+      for (let j = i + 1; j < limit; j++) {
         const diffDays = (expenses[j].ts - expenses[i].ts) / 86400000;
         if (diffDays > 3) break;
         if (Math.abs(expenses[i].abs - expenses[j].abs) < 0.01 && expenses[i].norm === expenses[j].norm) {
@@ -2541,6 +2655,8 @@ html[data-contrast="high"] .dock-btn.active {
             amount: expenses[j].abs,
             detail: `Identical charge repeated within ${Math.round(diffDays * 24)}h of ${expenses[i].date}`
           });
+          dupCount++;
+          break;
         }
       }
     }
@@ -3374,8 +3490,12 @@ html[data-contrast="high"] .dock-btn.active {
     }).join('');
 
     const filtered = state.anomalyFilter === 'ALL' ? a.anomalies : a.anomalies.filter((x) => x.type === state.anomalyFilter);
-    $('anomalyQueue').innerHTML = filtered.length
-      ? filtered.map((x) => `
+    const visibleAnoms = filtered.slice(0, 150);
+    const extraNote = filtered.length > 150
+      ? `<div class="queue-item sev-low"><div><div class="queue-title">Showing top 150 of ${filtered.length.toLocaleString()} alerts</div><div class="queue-meta">Export CSV/JSON to inspect the complete list.</div></div></div>`
+      : '';
+    $('anomalyQueue').innerHTML = visibleAnoms.length
+      ? extraNote + visibleAnoms.map((x) => `
           <div class="queue-item sev-${x.sev}">
             <div>
               <div class="queue-title">${escHtml(x.title)} <span class="badge ${x.sev === 'high' ? 'bad' : x.sev === 'med' ? 'warn' : 'info'}">${escHtml(x.type)}</span></div>
@@ -3536,9 +3656,19 @@ html[data-contrast="high"] .dock-btn.active {
       return String(a[key]).localeCompare(String(b[key])) * dir;
     });
 
-    $('ledgerCount').textContent = `${rows.length} rows`;
+    const PAGE_SIZE = 100;
+    const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    if (state.ledgerPage > totalPages) state.ledgerPage = totalPages;
+    if (state.ledgerPage < 1) state.ledgerPage = 1;
+    const start = (state.ledgerPage - 1) * PAGE_SIZE;
+    const pageRows = rows.slice(start, start + PAGE_SIZE);
 
-    $('ledgerBody').innerHTML = rows.map((r) => {
+    $('ledgerCount').textContent = `${rows.length.toLocaleString()} rows`;
+    $('ledgerPageInfo').textContent = `${state.ledgerPage} / ${totalPages}`;
+    $('btnPagePrev').disabled = state.ledgerPage <= 1;
+    $('btnPageNext').disabled = state.ledgerPage >= totalPages;
+
+    $('ledgerBody').innerHTML = pageRows.map((r) => {
       const opts = CATEGORIES.map((c) => `<option value="${escHtml(c)}"${c === r.category ? ' selected' : ''}>${escHtml(c)}</option>`).join('');
       return `
       <tr>
@@ -3584,37 +3714,94 @@ html[data-contrast="high"] .dock-btn.active {
     return rows;
   }
 
+  const MONTH_MAP = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
+  function parseDateToISO(raw) {
+    const s = String(raw || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const dmyMon = s.match(/^(\d{1,2})[-\s/]([A-Za-z]{3,9})[-\s/](\d{2,4})$/);
+    if (dmyMon) {
+      const dd = dmyMon[1].padStart(2, '0');
+      const mm = MONTH_MAP[dmyMon[2].slice(0, 3).toLowerCase()] || '01';
+      const yy = dmyMon[3].length === 2 ? `20${dmyMon[3]}` : dmyMon[3];
+      return `${yy}-${mm}-${dd}`;
+    }
+    const slash = s.match(/^(\d{1,2})[/\-](\d{1,2})[/\-](\d{2,4})$/);
+    if (slash) {
+      const a = Number(slash[1]), b = Number(slash[2]);
+      const yy = slash[3].length === 2 ? `20${slash[3]}` : slash[3];
+      const mm = (a > 12 ? b : a).toString().padStart(2, '0');
+      const dd = (a > 12 ? a : b).toString().padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    }
+    const dt = new Date(s);
+    if (!Number.isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+    return '2026-12-01';
+  }
+
+  function parseMoney(raw) {
+    if (raw == null || raw === '') return 0;
+    const cleaned = String(raw).replace(/[$,\s]/g, '').replace(/^\((.*)\)$/, '-$1');
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
   function handleCSVImport(file) {
     const reader = new FileReader();
     reader.onload = () => {
       const parsed = parseCSV(String(reader.result || ''));
       if (parsed.length < 2) { showToast('CSV appears empty or invalid.'); return; }
-      const header = parsed[0].map((h) => h.toLowerCase());
+      const header = parsed[0].map((h) => h.toLowerCase().trim());
       const iDate = header.findIndex((h) => h.includes('date'));
-      const iDesc = header.findIndex((h) => h.includes('desc') || h.includes('merchant') || h.includes('name'));
+      const iDesc = header.findIndex((h) => h.includes('desc') || h.includes('merchant') || h.includes('name') || h.includes('particular') || h.includes('narration'));
       const iAmt  = header.findIndex((h) => h.includes('amount') || h.includes('val'));
+      const iDep  = header.findIndex((h) => h.includes('deposit') || h.includes('credit') || h.includes('inflow'));
+      const iWdr  = header.findIndex((h) => h.includes('withdraw') || h.includes('debit') || h.includes('outflow'));
       const iCat  = header.findIndex((h) => h.includes('cat'));
 
-      if (iDate < 0 || iDesc < 0 || iAmt < 0) {
-        showToast('CSV must include date, description, and amount columns.');
+      const hasSplit = iDep >= 0 || iWdr >= 0;
+      if (iDate < 0 || iDesc < 0 || (iAmt < 0 && !hasSplit)) {
+        showToast('CSV must include date, description, and amount (or deposits/withdrawals) columns.');
         return;
       }
 
+      const predCache = new Map();
       const imported = [];
+      const tsBase = Date.now();
       for (let r = 1; r < parsed.length; r++) {
         const cols = parsed[r];
-        const rawAmt = Number(String(cols[iAmt] || '').replace(/[$,\s]/g, ''));
-        if (!Number.isFinite(rawAmt)) continue;
+        let rawAmt = NaN;
+        if (iAmt >= 0) {
+          rawAmt = parseMoney(cols[iAmt]);
+        } else {
+          const dep = iDep >= 0 ? parseMoney(cols[iDep]) : 0;
+          const wdr = iWdr >= 0 ? parseMoney(cols[iWdr]) : 0;
+          if (Number.isFinite(dep) || Number.isFinite(wdr)) {
+            rawAmt = (Number.isFinite(dep) ? Math.abs(dep) : 0) - (Number.isFinite(wdr) ? Math.abs(wdr) : 0);
+          }
+        }
+        if (!Number.isFinite(rawAmt) || rawAmt === 0) continue;
         const desc = cols[iDesc] || 'Imported Transaction';
-        const date = (cols[iDate] || '2026-12-01').slice(0, 10);
-        const cat = (iCat >= 0 && CATEGORIES.includes(cols[iCat])) ? cols[iCat] : predictCategory(desc, rawAmt);
-        imported.push({ id: `csv_${Date.now()}_${r}`, date, desc, amount: rawAmt, category: cat });
+        const date = parseDateToISO(cols[iDate]);
+        let cat;
+        if (iCat >= 0 && CATEGORIES.includes(cols[iCat])) {
+          cat = cols[iCat];
+        } else if (rawAmt > 0) {
+          cat = 'Income';
+        } else {
+          cat = predCache.get(desc);
+          if (!cat) {
+            cat = predictCategory(desc, rawAmt);
+            predCache.set(desc, cat);
+          }
+        }
+        imported.push({ id: `csv_${tsBase}_${r}`, date, desc, amount: Number(rawAmt.toFixed(2)), category: cat });
       }
       if (!imported.length) { showToast('No valid rows found in CSV.'); return; }
       state.transactions = imported;
       state.killedSubs.clear();
-      refreshAll(true);
-      showToast(`Imported ${imported.length} transactions locally.`);
+      state.ledgerPage = 1;
+      refreshAll();
+      showToast(`Imported ${imported.length.toLocaleString()} transactions locally.`);
     };
     reader.readAsText(file);
   }
@@ -3849,7 +4036,8 @@ html[data-contrast="high"] .dock-btn.active {
       profileId: state.profileId,
       transactions: state.transactions,
       killedSubs: [...state.killedSubs],
-      mcParams: state.mcParams
+      mcParams: state.mcParams,
+      merchantRules: state.merchantRules
     });
     const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(payload));
     const pkg = {
@@ -3879,9 +4067,10 @@ html[data-contrast="high"] .dock-btn.active {
       state.transactions = restored.transactions || [];
       state.killedSubs = new Set(restored.killedSubs || []);
       if (restored.mcParams) Object.assign(state.mcParams, restored.mcParams);
+      if (restored.merchantRules) Object.assign(state.merchantRules, restored.merchantRules);
       $('profileSelect').value = state.profileId;
       syncSlidersToState();
-      refreshAll(true);
+      refreshAll();
       closeAllModals();
       showToast('Vault decrypted and workspace restored.');
     } catch (_) {
@@ -3903,6 +4092,7 @@ html[data-contrast="high"] .dock-btn.active {
   function persistIDB() {
     clearTimeout(idbTimer);
     idbTimer = setTimeout(async () => {
+      if (state.transactions.length > 20000) return;
       try {
         const db = await openIDB();
         const tx = db.transaction('kv', 'readwrite');
@@ -3992,11 +4182,11 @@ html[data-contrast="high"] .dock-btn.active {
     state.mcParams.initial = data.initial;
     state.mcParams.contrib = data.contrib;
     syncSlidersToState();
-    refreshAll(true);
+    refreshAll();
   }
 
-  function refreshAll(retrain = false) {
-    if (retrain) trainNaiveBayes(state.transactions);
+  function refreshAll() {
+    updateClassifierStatus();
     computeAnalytics();
     renderOverview();
     renderForensic();
@@ -4249,7 +4439,7 @@ html[data-contrast="high"] .dock-btn.active {
         showToast('Subscription killed — savings redirected to Stress-Tester.');
       }
       vibrate(8);
-      refreshAll(false);
+      refreshAll();
     });
 
     $('btnKillNonEss').addEventListener('click', () => {
@@ -4261,15 +4451,18 @@ html[data-contrast="high"] .dock-btn.active {
           changed++;
         }
       });
-      refreshAll(false);
+      refreshAll();
       showToast(changed ? `Killed ${changed} discretionary subscription(s).` : 'All non-essential subscriptions already killed.');
     });
 
     $('btnRestoreSubs').addEventListener('click', () => {
       state.killedSubs.clear();
-      refreshAll(false);
+      refreshAll();
       showToast('All subscriptions restored.');
     });
+
+    $('qaDesc').addEventListener('input', updateQuickAddAutoPreview);
+    $('qaAmt').addEventListener('input', updateQuickAddAutoPreview);
 
     $('quickAddForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -4279,6 +4472,7 @@ html[data-contrast="high"] .dock-btn.active {
       if (!date || !desc || !Number.isFinite(amt)) return;
       const chosen = $('qaCat').value;
       const category = chosen === 'AUTO' ? predictCategory(desc, amt) : chosen;
+      if (chosen !== 'AUTO') saveMerchantRule(desc, category);
       state.transactions.unshift({
         id: `tx_${Date.now()}`,
         date,
@@ -4289,17 +4483,29 @@ html[data-contrast="high"] .dock-btn.active {
       $('qaDesc').value = '';
       $('qaAmt').value = '';
       $('qaCat').value = 'AUTO';
-      refreshAll(true);
+      updateQuickAddAutoPreview();
+      refreshAll();
       showToast(`Added "${desc}" under ${category}.`);
     });
 
     $('ledgerSearch').addEventListener('input', (e) => {
       state.ledgerSearch = e.target.value;
+      state.ledgerPage = 1;
       renderLedger();
     });
 
     $('ledgerCatFilter').addEventListener('change', (e) => {
       state.ledgerCat = e.target.value;
+      state.ledgerPage = 1;
+      renderLedger();
+    });
+
+    $('btnPagePrev').addEventListener('click', () => {
+      if (state.ledgerPage > 1) { state.ledgerPage--; renderLedger(); }
+    });
+
+    $('btnPageNext').addEventListener('click', () => {
+      state.ledgerPage++;
       renderLedger();
     });
 
@@ -4318,15 +4524,16 @@ html[data-contrast="high"] .dock-btn.active {
       const tx = state.transactions.find((r) => r.id === sel.dataset.txId);
       if (!tx) return;
       tx.category = sel.value;
-      refreshAll(true);
-      showToast(`Updated category to ${tx.category} & retrained classifier.`);
+      saveMerchantRule(tx.desc, tx.category);
+      refreshAll();
+      showToast(`Updated to ${tx.category} & saved rule for "${normalizeMerchant(tx.desc) || tx.desc}".`);
     });
 
     $('ledgerBody').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-del-id]');
       if (!btn) return;
       state.transactions = state.transactions.filter((r) => r.id !== btn.dataset.delId);
-      refreshAll(true);
+      refreshAll();
       showToast('Transaction removed.');
     });
 
@@ -4459,7 +4666,7 @@ html[data-contrast="high"] .dock-btn.active {
       if (saved.mcParams) Object.assign(state.mcParams, saved.mcParams);
       $('profileSelect').value = state.profileId;
       syncSlidersToState();
-      refreshAll(true);
+      refreshAll();
     } else {
       loadSandbox('freelancer');
     }
