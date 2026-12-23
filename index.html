@@ -680,6 +680,51 @@ html[data-contrast="high"] .panel-iridescent {
   height: 13px;
 }
 
+.seg-group {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.seg-btn {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font: 600 0.69rem/1 var(--font-mono);
+  cursor: pointer;
+  transition: background-color var(--ease-ui), color var(--ease-ui), border-color var(--ease-ui);
+}
+
+.seg-btn:hover:not(.active) {
+  color: var(--text);
+  background: var(--glass-hover);
+}
+
+.seg-btn.active {
+  color: var(--text);
+  background: var(--glass-strong);
+  border-color: var(--accent);
+}
+
+.seg-btn:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+html[data-contrast="high"] .seg-btn.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
 [data-desc] {
   cursor: help;
 }
@@ -1823,10 +1868,16 @@ html[data-contrast="high"] .dock-btn.active {
           <article class="panel">
             <div class="panel-header">
               <div class="panel-title-group">
-                <h2 class="panel-title" data-desc="Monthly income, expense, and net savings trajectory. Drag or scrub horizontally to inspect any month.">Monthly Cashflow Trend</h2>
-                <p class="panel-sub">Scrub chart to inspect monthly breakdown</p>
+                <h2 class="panel-title" data-desc="Income, expense, and net savings trajectory. Automatically aggregates long multi-year ledgers into quarterly or yearly buckets, or switch to dense monthly curves.">Cashflow Trend</h2>
+                <p id="trendSub" class="panel-sub">Scrub chart to inspect breakdown</p>
               </div>
               <div class="header-actions">
+                <div id="trendGranularity" class="seg-group" role="group" aria-label="Trend time grouping" data-desc="Choose Auto (best fit for date span), Monthly, Quarterly, or Yearly aggregation.">
+                  <button class="seg-btn active" type="button" data-tview="auto">Auto</button>
+                  <button class="seg-btn" type="button" data-tview="month">M</button>
+                  <button class="seg-btn" type="button" data-tview="quarter">Q</button>
+                  <button class="seg-btn" type="button" data-tview="year">Y</button>
+                </div>
                 <button class="dl-btn" type="button" data-export="trend-png" title="Download Trend Chart as PNG">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   PNG
@@ -2273,6 +2324,7 @@ html[data-contrast="high"] .dock-btn.active {
     ledgerSearch: '',
     ledgerCat: 'ALL',
     ledgerPage: 1,
+    trendView: 'auto',
     mcParams: {
       initial: 25000,
       contrib: 1200,
@@ -2336,8 +2388,9 @@ html[data-contrast="high"] .dock-btn.active {
     const abs = Math.abs(v);
     const sign = v < 0 ? '-' : '';
     if (compact) {
-      if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
-      if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(1)}k`;
+      if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(abs >= 1e10 ? 1 : 2)}B`;
+      if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(abs >= 1e8 ? 0 : abs >= 1e7 ? 1 : 2)}M`;
+      if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(abs >= 1e5 ? 0 : 1)}k`;
     }
     return `${sign}$${abs.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
   };
@@ -2974,21 +3027,122 @@ html[data-contrast="high"] .dock-btn.active {
     }
   }
 
+  function niceScale(minVal, maxVal, tickCount = 4) {
+    let lo = Math.min(0, minVal);
+    let hi = Math.max(0, maxVal);
+    if (hi - lo < 1) hi = lo + 1000;
+    const rawStep = (hi - lo) / tickCount;
+    const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+    const norm = rawStep / mag;
+    let niceNorm = 1;
+    if (norm <= 1) niceNorm = 1;
+    else if (norm <= 2) niceNorm = 2;
+    else if (norm <= 2.5) niceNorm = 2.5;
+    else if (norm <= 5) niceNorm = 5;
+    else niceNorm = 10;
+    const step = niceNorm * mag;
+    const niceMin = Math.floor(lo / step) * step;
+    const niceMax = Math.ceil(hi / step) * step;
+    const ticks = [];
+    for (let v = niceMin; v <= niceMax + step * 0.001; v += step) {
+      ticks.push(Math.abs(v) < step * 1e-6 ? 0 : v);
+    }
+    return { min: niceMin, max: niceMax, step, ticks };
+  }
+
+  function getTrendSeries() {
+    const months = state.analytics ? state.analytics.months : [];
+    if (!months.length) return { series: [], mode: 'month' };
+    let mode = state.trendView;
+    if (mode === 'auto') {
+      if (months.length <= 24) mode = 'month';
+      else if (months.length <= 60) mode = 'quarter';
+      else mode = 'year';
+    }
+    if (mode === 'month') {
+      return {
+        mode: 'month',
+        series: months.map((m) => ({
+          period: m.month,
+          shortLabel: m.month.slice(2),
+          income: m.income,
+          expenseAdj: m.expenseAdj,
+          net: m.net
+        }))
+      };
+    }
+    const grouped = new Map();
+    for (let i = 0; i < months.length; i++) {
+      const m = months[i];
+      const yr = m.month.slice(0, 4);
+      const key = mode === 'year' ? yr : `${yr} Q${Math.floor((Number(m.month.slice(5, 7)) - 1) / 3) + 1}`;
+      let g = grouped.get(key);
+      if (!g) {
+        g = {
+          period: key,
+          shortLabel: mode === 'year' ? yr : `'${yr.slice(2)}Q${Math.floor((Number(m.month.slice(5, 7)) - 1) / 3) + 1}`,
+          income: 0,
+          expenseAdj: 0,
+          net: 0
+        };
+        grouped.set(key, g);
+      }
+      g.income += m.income;
+      g.expenseAdj += m.expenseAdj;
+      g.net += m.net;
+    }
+    return { mode, series: Array.from(grouped.values()) };
+  }
+
   function drawTrendChart(forcedW = 0, forcedH = 0) {
     const canvas = $('canvasTrend');
-    const months = state.analytics ? state.analytics.months : [];
-    if (!months.length) return;
-    const { ctx, w, h } = setupCanvas(canvas, forcedW, forcedH);
-    const pad = { l: 60, r: 20, t: 28, b: 30 };
-    const cw = w - pad.l - pad.r;
-    const ch = h - pad.t - pad.b;
+    const { series, mode } = getTrendSeries();
+    const totalMonths = state.analytics ? state.analytics.months.length : 0;
+    if (!series.length) return;
 
-    const maxV = Math.max(...months.flatMap((m) => [m.income, m.expenseAdj, Math.abs(m.net)]), 1000) * 1.14;
-    const minV = Math.min(0, ...months.map((m) => m.net)) * 1.14;
-    const yOf = (v) => pad.t + ch - ((v - minV) / (maxV - minV || 1)) * ch;
-    const slotW = cw / months.length;
-    const xOf = (i) => pad.l + (i + 0.5) * slotW;
+    const subEl = $('trendSub');
+    if (subEl) {
+      const unitName = mode === 'year' ? 'yearly' : mode === 'quarter' ? 'quarterly' : 'monthly';
+      const autoNote = state.trendView === 'auto' && mode !== 'month' ? ` (auto-grouped from ${totalMonths} months)` : '';
+      subEl.textContent = `${series.length} ${unitName} buckets${autoNote} • Scrub to inspect`;
+    }
+
+    const { ctx, w, h } = setupCanvas(canvas, forcedW, forcedH);
     const hc = pal.highContrast;
+
+    let rawMax = 0;
+    let rawMin = 0;
+    for (let i = 0; i < series.length; i++) {
+      const m = series[i];
+      if (m.income > rawMax) rawMax = m.income;
+      if (m.expenseAdj > rawMax) rawMax = m.expenseAdj;
+      if (m.net > rawMax) rawMax = m.net;
+      if (m.net < rawMin) rawMin = m.net;
+    }
+    const scale = niceScale(rawMin, rawMax || 1000, 4);
+
+    ctx.font = '11px ui-monospace, monospace';
+    let maxTickW = 42;
+    for (let i = 0; i < scale.ticks.length; i++) {
+      const tw = ctx.measureText(fmtCurrency(scale.ticks[i], true)).width;
+      if (tw > maxTickW) maxTickW = tw;
+    }
+
+    const pad = { l: Math.max(58, Math.ceil(maxTickW) + 18), r: 18, t: 28, b: 30 };
+    canvas._padL = pad.l;
+    canvas._padR = pad.r;
+    const cw = Math.max(1, w - pad.l - pad.r);
+    const ch = Math.max(1, h - pad.t - pad.b);
+
+    const n = series.length;
+    const spanV = (scale.max - scale.min) || 1;
+    const yOf = (v) => pad.t + ch - ((v - scale.min) / spanV) * ch;
+    const slotW = cw / n;
+    const denseMode = slotW < 15;
+    const xOf = (i) => denseMode
+      ? pad.l + (n === 1 ? cw / 2 : (i / (n - 1)) * cw)
+      : pad.l + (i + 0.5) * slotW;
+    canvas._isPointAxis = denseMode;
 
     drawLegend(ctx, [
       { label: 'Inflow', color: pal.good },
@@ -2996,15 +3150,16 @@ html[data-contrast="high"] .dock-btn.active {
       { label: 'Net', color: pal.accent }
     ], pad.l, 13);
 
+    // Horizontal grid & clean Y ticks
     ctx.strokeStyle = pal.chartGrid;
     ctx.lineWidth = 1;
     ctx.font = '11px ui-monospace, monospace';
     ctx.fillStyle = pal.textMuted;
-    for (let i = 0; i <= 4; i++) {
-      const v = minV + ((maxV - minV) * i) / 4;
+    for (let i = 0; i < scale.ticks.length; i++) {
+      const v = scale.ticks[i];
       const y = yOf(v);
       ctx.beginPath();
-      ctx.setLineDash(i === 0 ? [] : [3, 4]);
+      ctx.setLineDash(v === 0 ? [] : [3, 4]);
       ctx.moveTo(pad.l, y);
       ctx.lineTo(w - pad.r, y);
       ctx.stroke();
@@ -3014,7 +3169,7 @@ html[data-contrast="high"] .dock-btn.active {
     }
 
     const y0 = yOf(0);
-    if (minV < 0) {
+    if (scale.min < 0) {
       ctx.strokeStyle = pal.borderHover;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -3023,71 +3178,157 @@ html[data-contrast="high"] .dock-btn.active {
       ctx.stroke();
     }
 
-    if (state.hover.trend >= 0 && state.hover.trend < months.length) {
-      const hx = pad.l + state.hover.trend * slotW;
-      ctx.fillStyle = pal.chartHoverBand;
-      ctx.fillRect(hx + 2, pad.t, Math.max(0, slotW - 4), ch);
+    const hoverIdx = state.hover.trend >= 0 && state.hover.trend < n ? state.hover.trend : -1;
+
+    if (!denseMode) {
+      // Hover column band
+      if (hoverIdx >= 0) {
+        const hx = pad.l + hoverIdx * slotW;
+        ctx.fillStyle = pal.chartHoverBand;
+        ctx.fillRect(hx + 1.5, pad.t, Math.max(0, slotW - 3), ch);
+      }
+
+      // Strictly bounded bars: never wider than slotW
+      const barGap = Math.max(1.5, Math.min(6, slotW * 0.08));
+      const barW = Math.min(24, Math.max(2, (slotW * 0.68 - barGap) / 2));
+
+      for (let i = 0; i < n; i++) {
+        const m = series[i];
+        const cx = xOf(i);
+        const active = hoverIdx === i;
+        const incY = yOf(m.income);
+        const expY = yOf(m.expenseAdj);
+        const rad = Math.min(4, barW / 2);
+
+        ctx.fillStyle = pal.good;
+        ctx.globalAlpha = hc ? 0.94 : (active ? 0.96 : 0.72);
+        drawRoundedBar(ctx, cx - barGap / 2 - barW, incY, barW, Math.max(0, y0 - incY), rad);
+
+        ctx.fillStyle = pal.bad;
+        ctx.globalAlpha = hc ? 0.94 : (active ? 0.96 : 0.72);
+        drawRoundedBar(ctx, cx + barGap / 2, expY, barW, Math.max(0, y0 - expY), rad);
+        ctx.globalAlpha = 1;
+      }
+
+      // Net cashflow line
+      ctx.beginPath();
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = hc ? 3 : 2.4;
+      if (hc) ctx.setLineDash([7, 4]);
+      for (let i = 0; i < n; i++) {
+        const x = xOf(i), y = yOf(series[i].net);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Show all dots only when <= 24 points; otherwise show only active hover marker
+      for (let i = 0; i < n; i++) {
+        const active = hoverIdx === i;
+        if (n > 24 && !active) continue;
+        const x = xOf(i), y = yOf(series[i].net);
+        if (active && !hc) {
+          ctx.beginPath();
+          ctx.arc(x, y, 9, 0, Math.PI * 2);
+          ctx.fillStyle = pal.accent;
+          ctx.globalAlpha = 0.22;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, active ? 5 : 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = pal.accent;
+        ctx.fill();
+        ctx.strokeStyle = pal.bgSolid;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    } else {
+      // Dense time-series mode (> ~36 buckets): crisp lines with subtle area fills & hover crosshair
+      const drawAreaLine = (getter, color, width, dash, fillAlpha) => {
+        if (fillAlpha > 0 && !hc) {
+          ctx.beginPath();
+          ctx.moveTo(xOf(0), y0);
+          for (let i = 0; i < n; i++) ctx.lineTo(xOf(i), yOf(getter(series[i])));
+          ctx.lineTo(xOf(n - 1), y0);
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.globalAlpha = fillAlpha;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash);
+        for (let i = 0; i < n; i++) {
+          const x = xOf(i), y = yOf(getter(series[i]));
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      };
+
+      drawAreaLine((m) => m.income, pal.good, hc ? 2.2 : 1.75, [], 0.11);
+      drawAreaLine((m) => m.expenseAdj, pal.bad, hc ? 2.2 : 1.75, hc ? [4, 3] : [], 0.09);
+      drawAreaLine((m) => m.net, pal.accent, hc ? 2.8 : 2.2, hc ? [7, 4] : [], 0);
+
+      if (hoverIdx >= 0) {
+        const x = xOf(hoverIdx);
+        ctx.beginPath();
+        ctx.strokeStyle = pal.textMuted;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.moveTo(x, pad.t);
+        ctx.lineTo(x, pad.t + ch);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const m = series[hoverIdx];
+        const pts = [
+          [m.income, pal.good],
+          [m.expenseAdj, pal.bad],
+          [m.net, pal.accent]
+        ];
+        for (let k = 0; k < pts.length; k++) {
+          ctx.beginPath();
+          ctx.arc(x, yOf(pts[k][0]), 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = pts[k][1];
+          ctx.fill();
+          ctx.strokeStyle = pal.bgSolid;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
     }
 
-    const barGap = Math.max(3, Math.min(6, slotW * 0.08));
-    const barW = Math.min(24, Math.max(8, (slotW * 0.62 - barGap) / 2));
+    // Smart non-overlapping X-axis tick labels
+    ctx.font = '11px ui-monospace, monospace';
+    const sampleW = ctx.measureText(series[0].shortLabel).width;
+    const minLabelGap = Math.max(sampleW + 16, 52);
+    const maxLabels = Math.max(2, Math.floor(cw / minLabelGap));
+    const step = Math.max(1, Math.ceil(n / maxLabels));
+    let lastLabelX = -Infinity;
 
-    for (let i = 0; i < months.length; i++) {
-      const m = months[i];
+    for (let i = 0; i < n; i++) {
+      const isLast = i === n - 1;
+      if (i % step !== 0 && !isLast) continue;
       const cx = xOf(i);
-      const active = state.hover.trend === i;
-      const incY = yOf(m.income);
-      const expY = yOf(m.expenseAdj);
-
-      ctx.fillStyle = pal.good;
-      ctx.globalAlpha = hc ? 0.94 : (active ? 0.94 : 0.72);
-      drawRoundedBar(ctx, cx - barGap / 2 - barW, incY, barW, Math.max(0, y0 - incY), 4);
-
-      ctx.fillStyle = pal.bad;
-      ctx.globalAlpha = hc ? 0.94 : (active ? 0.94 : 0.72);
-      drawRoundedBar(ctx, cx + barGap / 2, expY, barW, Math.max(0, y0 - expY), 4);
-      ctx.globalAlpha = 1;
-
+      if (cx - lastLabelX < minLabelGap * 0.85) continue;
+      const active = hoverIdx === i;
       ctx.fillStyle = active ? pal.text : pal.textMuted;
       ctx.font = active ? '700 11px ui-monospace, monospace' : '11px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(m.month.slice(2), cx, h - 10);
+      ctx.fillText(series[i].shortLabel, cx, h - 10);
+      lastLabelX = cx;
     }
 
-    ctx.beginPath();
-    ctx.strokeStyle = pal.accent;
-    ctx.lineWidth = hc ? 3 : 2.5;
-    if (hc) ctx.setLineDash([7, 4]);
-    for (let i = 0; i < months.length; i++) {
-      const x = xOf(i), y = yOf(months[i].net);
-      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    for (let i = 0; i < months.length; i++) {
-      const active = state.hover.trend === i;
-      const x = xOf(i), y = yOf(months[i].net);
-      if (active && !hc) {
-        ctx.beginPath();
-        ctx.arc(x, y, 9, 0, Math.PI * 2);
-        ctx.fillStyle = pal.accent;
-        ctx.globalAlpha = 0.22;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-      ctx.beginPath();
-      ctx.arc(x, y, active ? 5 : 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = pal.accent;
-      ctx.fill();
-      ctx.strokeStyle = pal.bgSolid;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
-
-    if (state.hover.trend >= 0 && state.hover.trend < months.length) {
-      const m = months[state.hover.trend];
-      $('trendCallout').innerHTML = `<strong>${m.month}</strong> <span>Inflow ${fmtCurrency(m.income)} • Outflow ${fmtCurrency(m.expenseAdj)} • Net ${fmtCurrency(m.net)}</span>`;
+    if (hoverIdx >= 0) {
+      const m = series[hoverIdx];
+      $('trendCallout').innerHTML = `<strong>${escHtml(m.period)}</strong> <span>Inflow ${fmtCurrency(m.income)} • Outflow ${fmtCurrency(m.expenseAdj)} • Net ${fmtCurrency(m.net)}</span>`;
+    } else {
+      const latest = series[n - 1];
+      $('trendCallout').innerHTML = `<strong>Latest (${escHtml(latest.period)})</strong> <span>Inflow ${fmtCurrency(latest.income)} • Outflow ${fmtCurrency(latest.expenseAdj)} • Net ${fmtCurrency(latest.net)}</span>`;
     }
   }
 
@@ -3800,6 +4041,7 @@ html[data-contrast="high"] .dock-btn.active {
       state.transactions = imported;
       state.killedSubs.clear();
       state.ledgerPage = 1;
+      state.hover.trend = -1;
       refreshAll();
       showToast(`Imported ${imported.length.toLocaleString()} transactions locally.`);
     };
@@ -3895,9 +4137,10 @@ html[data-contrast="high"] .dock-btn.active {
     } else if (type === 'trend-png') {
       exportCanvasPNG('canvasTrend', 'aegistwin-monthly-trend.png', 'Monthly Cashflow Trend');
     } else if (type === 'trend-csv') {
-      const csv = toCSV(['Month', 'Inflow', 'Outflow_Adjusted', 'Net'], a.months.map((m) => [m.month, m.income.toFixed(2), m.expenseAdj.toFixed(2), m.net.toFixed(2)]));
-      downloadBlob(new Blob([csv], { type: 'text/csv' }), 'aegistwin-monthly-trend.csv');
-      showToast('Downloaded monthly trend CSV.');
+      const { series, mode } = getTrendSeries();
+      const csv = toCSV(['Period', 'Inflow', 'Outflow_Adjusted', 'Net'], series.map((m) => [m.period, m.income.toFixed(2), m.expenseAdj.toFixed(2), m.net.toFixed(2)]));
+      downloadBlob(new Blob([csv], { type: 'text/csv' }), `aegistwin-cashflow-${mode}.csv`);
+      showToast(`Downloaded ${mode} cashflow trend CSV.`);
     } else if (type === 'mc-png') {
       exportCanvasPNG('canvasMC', 'aegistwin-monte-carlo.png', 'Stochastic Wealth Fan Chart (Real $)');
     } else if (type === 'mc-csv' && mc) {
@@ -4179,6 +4422,7 @@ html[data-contrast="high"] .dock-btn.active {
     const data = buildSandboxData(profileId);
     state.transactions = data.rows;
     state.killedSubs.clear();
+    state.hover.trend = -1;
     state.mcParams.initial = data.initial;
     state.mcParams.contrib = data.contrib;
     syncSlidersToState();
@@ -4206,9 +4450,12 @@ html[data-contrast="high"] .dock-btn.active {
       const count = getCount();
       if (!count) return;
       const rect = canvas.getBoundingClientRect();
-      const plotW = Math.max(1, rect.width - padL - padR);
-      const rel = Math.min(1, Math.max(0, (lastClientX - rect.left - padL) / plotW));
-      const idx = isPointAxis
+      const pL = typeof canvas._padL === 'number' ? canvas._padL : padL;
+      const pR = typeof canvas._padR === 'number' ? canvas._padR : padR;
+      const pointAxis = typeof canvas._isPointAxis === 'boolean' ? canvas._isPointAxis : isPointAxis;
+      const plotW = Math.max(1, rect.width - pL - pR);
+      const rel = Math.min(1, Math.max(0, (lastClientX - rect.left - pL) / plotW));
+      const idx = pointAxis
         ? Math.min(count - 1, Math.round(rel * Math.max(count - 1, 0)))
         : Math.min(count - 1, Math.floor(rel * count));
       if (state.hover[hoverKey] !== idx) {
@@ -4620,7 +4867,16 @@ html[data-contrast="high"] .dock-btn.active {
       }
     });
 
-    bindCanvasScrub('canvasTrend', () => state.analytics ? state.analytics.months.length : 0, 'trend', drawTrendChart, 60, 20, false);
+    $('trendGranularity').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tview]');
+      if (!btn) return;
+      state.trendView = btn.dataset.tview;
+      state.hover.trend = -1;
+      $('trendGranularity').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      drawTrendChart();
+    });
+
+    bindCanvasScrub('canvasTrend', () => getTrendSeries().series.length, 'trend', drawTrendChart, 60, 18, false);
     bindCanvasScrub('canvasMC', () => state.mcResult ? state.mcResult.labels.length : 0, 'mc', drawMCChart, 62, 20, true);
     bindCanvasScrub('canvasHist', () => state.mcResult ? state.mcResult.hist.length : 0, 'hist', drawHistChart, 48, 18, false);
     bindCanvasScrub('canvasBenford', () => 9, 'benford', drawBenfordChart, 48, 18, false);
