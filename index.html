@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self';" />
 <meta name="referrer" content="no-referrer" />
+<meta name="description" content="AegisTwin is a zero-knowledge, client-side financial digital twin with Sankey cashflow analytics, 50,000-path Monte Carlo stress-testing, Benford's Law forensic auditing, subscription kill-switch modeling, and AES-256-GCM encrypted local vaults." />
+<link rel="canonical" href="https://aegistwin.app/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="AegisTwin — Zero-Knowledge Financial Digital Twin" />
+<meta property="og:description" content="Client-side financial digital twin featuring cashflow Sankey allocation, fat-tail Monte Carlo stress-testing, Benford's Law forensic audit, and AES-256-GCM encrypted vaults." />
+<meta property="og:image" content="https://aegistwin.app/logo.png" />
+<meta property="og:url" content="https://aegistwin.app/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="AegisTwin — Zero-Knowledge Financial Digital Twin" />
+<meta name="twitter:description" content="Zero-knowledge local financial digital twin with Monte Carlo stress-testing and forensic accounting." />
+<meta name="twitter:image" content="https://aegistwin.app/logo.png" />
 <title>AegisTwin — Zero-Knowledge Financial Digital Twin</title>
 <link rel="icon" type="image/png" href="logo.png" />
 <link rel="apple-touch-icon" href="logo.png" />
@@ -182,8 +193,25 @@ html[data-theme="light"][data-contrast="high"] {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
   scrollbar-width: thin;
   scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+
+button, a, select, input[type="range"], .tab-btn, .dock-btn, .ctrl-btn, .pill-btn, .dl-btn, .seg-btn, .sub-toggle, .th-sort-btn {
+  touch-action: manipulation;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 html {
@@ -210,7 +238,7 @@ body {
     radial-gradient(var(--dot-grid) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
   color: var(--text);
-  overflow-x: hidden;
+  overflow-x: clip;
   line-height: 1.5;
   padding-bottom: 84px;
 }
@@ -386,21 +414,35 @@ html[data-contrast="high"] .live-dot {
   pointer-events: none;
 }
 
-.ctrl-btn:focus-visible, .ctrl-select:focus-visible, .tab-btn:focus-visible, .dl-btn:focus-visible, .pill-btn:focus-visible, .dock-btn:focus-visible, .sub-toggle:focus-visible, .row-del:focus-visible, .cat-select:focus-visible {
+:focus {
+  outline: none;
+}
+
+html:not(.pointer-active) .ctrl-btn:focus-visible,
+html:not(.pointer-active) .ctrl-select:focus-visible,
+html:not(.pointer-active) .tab-btn:focus-visible,
+html:not(.pointer-active) .dl-btn:focus-visible,
+html:not(.pointer-active) .pill-btn:focus-visible,
+html:not(.pointer-active) .dock-btn:focus-visible,
+html:not(.pointer-active) .sub-toggle:focus-visible,
+html:not(.pointer-active) .row-del:focus-visible,
+html:not(.pointer-active) .cat-select:focus-visible,
+html:not(.pointer-active) .th-sort-btn:focus-visible {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
-html[data-contrast="high"] .ctrl-btn:focus-visible,
-html[data-contrast="high"] .ctrl-select:focus-visible,
-html[data-contrast="high"] .tab-btn:focus-visible,
-html[data-contrast="high"] .dl-btn:focus-visible,
-html[data-contrast="high"] .pill-btn:focus-visible,
-html[data-contrast="high"] .dock-btn:focus-visible,
-html[data-contrast="high"] .sub-toggle:focus-visible,
-html[data-contrast="high"] .row-del:focus-visible,
-html[data-contrast="high"] .cat-select:focus-visible {
+html[data-contrast="high"]:not(.pointer-active) .ctrl-btn:focus-visible,
+html[data-contrast="high"]:not(.pointer-active) .ctrl-select:focus-visible,
+html[data-contrast="high"]:not(.pointer-active) .tab-btn:focus-visible,
+html[data-contrast="high"]:not(.pointer-active) .dl-btn:focus-visible,
+html[data-contrast="high"]:not(.pointer-active) .pill-btn:focus-visible,
+html[data-contrast="high"]:not(.pointer-active) .dock-btn:focus-visible,
+html[data-contrast="high"]:not(.pointer-active) .sub-toggle:focus-visible,
+html[data-contrast="high"]:not(.pointer-active) .row-del:focus-visible,
+html[data-contrast="high"]:not(.pointer-active) .cat-select:focus-visible,
+html[data-contrast="high"]:not(.pointer-active) .th-sort-btn:focus-visible {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent);
@@ -1434,13 +1476,39 @@ table.ledger thead th {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  padding: 11px 12px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--border);
   user-select: none;
-  cursor: pointer;
 }
 
-table.ledger thead th.sorted {
+.th-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 4px 4px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.th-sort-btn.align-right {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.th-sort-btn:hover {
+  color: var(--text);
+}
+
+table.ledger thead th.sorted,
+table.ledger thead th.sorted .th-sort-btn {
   color: var(--accent);
 }
 
@@ -1707,14 +1775,20 @@ html[data-contrast="high"] .dock-btn.active {
   .synthesis-list { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 720px) {
-  .app-shell { padding: 12px 12px 24px; }
-  .nav-bar { display: none; }
-  .mobile-dock { display: grid; }
-  .grid-4 { grid-template-columns: minmax(0, 1fr); }
-  .quick-add { grid-template-columns: minmax(0, 1fr); }
-  .ctrl-btn .btn-label-hide-sm { display: none; }
-  #toast { bottom: 82px; }
+.sankey-wrap, .table-scroll, .queue-list, .modal-card {
+  -webkit-overflow-scrolling: touch;
+}
+
+.dock-btn {
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color var(--ease-ui), background-color var(--ease-ui), border-color var(--ease-ui);
+}
+
+.dock-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .skip-link {
@@ -1737,19 +1811,144 @@ html[data-contrast="high"] .dock-btn.active {
   outline-offset: 2px;
 }
 
-.canvas-wrap canvas:focus-visible,
-.sk-group:focus-visible,
-table.ledger thead th[data-sort]:focus-visible,
-input[type="range"]:focus-visible,
-.dropzone:focus-visible,
-.cmd-item:focus-visible {
+html:not(.pointer-active) .canvas-wrap canvas:focus-visible,
+html:not(.pointer-active) .sk-group:focus-visible,
+html:not(.pointer-active) .queue-list:focus-visible,
+html:not(.pointer-active) input[type="range"]:focus-visible,
+html:not(.pointer-active) .dropzone:focus-visible,
+html:not(.pointer-active) .cmd-item:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px var(--accent-glow);
 }
 
-.sk-group:focus {
+.sk-group:focus,
+.canvas-wrap canvas:focus,
+.queue-list:focus {
   outline: none;
+}
+
+@media (max-width: 720px) {
+  body {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .app-shell {
+    padding: 10px 12px 24px;
+  }
+  .topbar {
+    position: static;
+    padding: 12px;
+    gap: 10px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .brand-sub {
+    white-space: normal;
+    font-size: 0.7rem;
+  }
+  .topbar-controls {
+    width: 100%;
+    gap: 6px;
+  }
+  .ctrl-select {
+    flex: 1 1 100%;
+    max-width: 100%;
+    height: 42px;
+    font-size: 16px;
+  }
+  .topbar-controls .ctrl-btn {
+    flex: 1 1 0;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 8px;
+  }
+  #btnShortcuts,
+  .topbar-controls .kbd-hint {
+    display: none;
+  }
+  .ctrl-btn .btn-label-hide-sm {
+    display: none;
+  }
+  .nav-bar {
+    display: none;
+  }
+  .mobile-dock {
+    display: grid;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .dock-btn {
+    min-height: 50px;
+    gap: 4px;
+    font-size: 0.66rem;
+  }
+  .panel {
+    padding: 14px;
+    border-radius: 15px;
+    contain: none;
+  }
+  .panel-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quick-add {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .text-input, .select-input, .cat-select {
+    font-size: 16px;
+    height: 42px;
+  }
+  .cat-select {
+    height: 36px;
+  }
+  .canvas-wrap {
+    height: 236px;
+  }
+  .canvas-wrap.tall {
+    height: 260px;
+  }
+  .canvas-wrap.short {
+    height: 196px;
+  }
+  .health-wrap {
+    justify-content: center;
+  }
+  .synthesis-list {
+    min-width: 0;
+    width: 100%;
+  }
+  .footer {
+    font-size: 0.72rem;
+    padding: 12px;
+  }
+  #toast {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .kbd-grid {
@@ -1796,7 +1995,7 @@ input[type="range"]:focus-visible,
 </style>
 </head>
 <body>
-<a href="#mainContent" class="skip-link">Skip to main content</a>
+<nav aria-label="Skip navigation"><a href="#mainContent" class="skip-link">Skip to main content</a></nav>
 <div class="app-shell">
   <header class="topbar">
     <div class="brand">
@@ -1804,9 +2003,9 @@ input[type="range"]:focus-visible,
         <img src="logo.png" alt="AegisTwin logo" />
       </div>
       <div>
-        <div class="brand-title" data-desc="AegisTwin processes all accounting forensics, cashflow flows, and Monte Carlo simulations directly inside local browser memory.">
+        <h1 class="brand-title" data-desc="AegisTwin processes all accounting forensics, cashflow flows, and Monte Carlo simulations directly inside local browser memory.">
           AegisTwin <span class="live-dot" aria-hidden="true"></span>
-        </div>
+        </h1>
         <div class="brand-sub">Zero-Knowledge Financial Digital Twin</div>
       </div>
     </div>
@@ -1854,22 +2053,24 @@ input[type="range"]:focus-visible,
     </div>
   </header>
 
-  <nav class="nav-bar" role="tablist" aria-label="Primary modules">
-    <button id="tabBtn-overview" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="tab-overview" tabindex="0" data-tab="overview" data-desc="Executive cashflow overview, composite health score, Sankey flow allocation, and monthly trend scrubbing.">
-      <span class="tab-idx">1</span> Overview
-    </button>
-    <button id="tabBtn-montecarlo" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-montecarlo" tabindex="-1" data-tab="montecarlo" data-desc="Low-memory fat-tail Monte Carlo simulator running up to 50,000 economic shock paths in a dedicated background worker.">
-      <span class="tab-idx">2</span> Stress-Tester
-    </button>
-    <button id="tabBtn-forensic" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-forensic" tabindex="-1" data-tab="forensic" data-desc="Forensic accounting engine using Benford's Law first-digit analysis, Z-score outliers, duplicate detection, and stealth-inflation alerts.">
-      <span class="tab-idx">3</span> Forensic Lab
-    </button>
-    <button id="tabBtn-subs" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-subs" tabindex="-1" data-tab="subs" data-desc="Recurring charge detector with 10-year compounded opportunity cost and interactive Kill-Switch linked directly to the Stress-Tester.">
-      <span class="tab-idx">4</span> Subscription Radar
-    </button>
-    <button id="tabBtn-ledger" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-ledger" tabindex="-1" data-tab="ledger" data-desc="Local RFC-4180 CSV importer, Quick Add transaction bar, and deterministic Smart Rules with exact merchant memory.">
-      <span class="tab-idx">5</span> Smart Ledger
-    </button>
+  <nav aria-label="Primary modules">
+    <div class="nav-bar" role="tablist" aria-label="Primary modules">
+      <button id="tabBtn-overview" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="tab-overview" tabindex="0" data-tab="overview" data-desc="Executive cashflow overview, composite health score, Sankey flow allocation, and monthly trend scrubbing.">
+        <span class="tab-idx">1</span> Overview
+      </button>
+      <button id="tabBtn-montecarlo" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-montecarlo" tabindex="-1" data-tab="montecarlo" data-desc="Low-memory fat-tail Monte Carlo simulator running up to 50,000 economic shock paths in a dedicated background worker.">
+        <span class="tab-idx">2</span> Stress-Tester
+      </button>
+      <button id="tabBtn-forensic" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-forensic" tabindex="-1" data-tab="forensic" data-desc="Forensic accounting engine using Benford's Law first-digit analysis, Z-score outliers, duplicate detection, and stealth-inflation alerts.">
+        <span class="tab-idx">3</span> Forensic Lab
+      </button>
+      <button id="tabBtn-subs" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-subs" tabindex="-1" data-tab="subs" data-desc="Recurring charge detector with 10-year compounded opportunity cost and interactive Kill-Switch linked directly to the Stress-Tester.">
+        <span class="tab-idx">4</span> Subscription Radar
+      </button>
+      <button id="tabBtn-ledger" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-ledger" tabindex="-1" data-tab="ledger" data-desc="Local RFC-4180 CSV importer, Quick Add transaction bar, and deterministic Smart Rules with exact merchant memory.">
+        <span class="tab-idx">5</span> Smart Ledger
+      </button>
+    </div>
   </nav>
 
   <main id="mainContent" tabindex="-1">
@@ -1962,7 +2163,7 @@ input[type="range"]:focus-visible,
             </div>
             <div id="sankeyCallout" class="callout-bar" aria-live="polite">Hover any cashflow ribbon to inspect share of income</div>
             <div class="sankey-wrap">
-              <svg id="svgSankey" viewBox="0 0 720 284" role="img" aria-label="Cashflow Sankey Diagram"></svg>
+              <svg id="svgSankey" viewBox="0 0 720 284" role="group" aria-label="Cashflow Sankey Diagram"></svg>
             </div>
           </article>
 
@@ -2209,7 +2410,7 @@ input[type="range"]:focus-visible,
           </div>
 
           <div id="anomalyPills" class="pill-row"></div>
-          <div id="anomalyQueue" class="queue-list"></div>
+          <div id="anomalyQueue" class="queue-list" tabindex="0" role="region" aria-label="Anomaly and fraud alerts queue"></div>
         </article>
       </div>
     </section>
@@ -2289,11 +2490,19 @@ input[type="range"]:focus-visible,
             <table class="ledger">
               <thead>
                 <tr>
-                  <th data-sort="date" class="sorted" tabindex="0" role="button" aria-sort="descending" data-desc="Sort ledger chronologically by transaction date (press Enter or Space).">Date ▼</th>
-                  <th data-sort="desc" tabindex="0" role="button" aria-sort="none" data-desc="Sort alphabetically by cleaned merchant or transaction description (press Enter or Space).">Merchant / Description</th>
-                  <th data-sort="category" tabindex="0" role="button" aria-sort="none" data-desc="Sort by category (press Enter or Space).">Category</th>
-                  <th data-sort="amount" tabindex="0" role="button" aria-sort="none" style="text-align:right;" data-desc="Sort numerically by signed transaction amount (press Enter or Space).">Amount</th>
-                  <th style="width:42px; cursor:default;" aria-label="Remove row"></th>
+                  <th scope="col" data-sort="date" class="sorted" aria-sort="descending">
+                    <button type="button" class="th-sort-btn" data-desc="Sort ledger chronologically by transaction date.">Date ▼</button>
+                  </th>
+                  <th scope="col" data-sort="desc" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-desc="Sort alphabetically by cleaned merchant or transaction description.">Merchant / Description</button>
+                  </th>
+                  <th scope="col" data-sort="category" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-desc="Sort by category.">Category</button>
+                  </th>
+                  <th scope="col" data-sort="amount" aria-sort="none" style="text-align:right;">
+                    <button type="button" class="th-sort-btn align-right" data-desc="Sort numerically by signed transaction amount.">Amount</button>
+                  </th>
+                  <th scope="col" style="width:42px; cursor:default;"><span class="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody id="ledgerBody"></tbody>
@@ -2307,19 +2516,33 @@ input[type="range"]:focus-visible,
   <footer class="footer">
     <span>Probabilistic simulations and forensic indicators are educational and experimental tools — not licensed financial, legal, or tax advice.</span>
     <span>Shortcuts: <strong>?</strong> Help • <strong>/</strong> Command • <strong>1–5</strong> Modules • <strong>←/→</strong> Charts • <strong>T</strong> Theme • <strong>C</strong> Contrast</span>
+    <div id="dwellTip" role="tooltip" aria-hidden="true"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
   </footer>
 </div>
 
 <nav class="mobile-dock" aria-label="Mobile module switcher">
-  <button class="dock-btn active" type="button" data-tab="overview">Overview</button>
-  <button class="dock-btn" type="button" data-tab="montecarlo">Stress</button>
-  <button class="dock-btn" type="button" data-tab="forensic">Forensic</button>
-  <button class="dock-btn" type="button" data-tab="subs">Radar</button>
-  <button class="dock-btn" type="button" data-tab="ledger">Ledger</button>
+  <button class="dock-btn active" type="button" data-tab="overview" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+    <span>Overview</span>
+  </button>
+  <button class="dock-btn" type="button" data-tab="montecarlo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span>Stress</span>
+  </button>
+  <button class="dock-btn" type="button" data-tab="forensic">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <span>Forensic</span>
+  </button>
+  <button class="dock-btn" type="button" data-tab="subs">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+    <span>Radar</span>
+  </button>
+  <button class="dock-btn" type="button" data-tab="ledger">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    <span>Ledger</span>
+  </button>
 </nav>
-
-<div id="dwellTip" role="tooltip" aria-hidden="true"></div>
-<div id="toast" role="status" aria-live="polite"></div>
 
 <div id="modalCmd" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cmdTitle">
   <div class="modal-card">
@@ -4035,12 +4258,14 @@ input[type="range"]:focus-visible,
     const { key, dir } = state.ledgerSort;
 
     document.querySelectorAll('table.ledger thead th[data-sort]').forEach((th) => {
-      const base = th.dataset.label || th.textContent.replace(/\s*[▲▼]$/, '');
+      const btn = th.querySelector('.th-sort-btn');
+      if (!btn) return;
+      const base = th.dataset.label || btn.textContent.replace(/\s*[▲▼]$/, '');
       th.dataset.label = base;
       const active = th.dataset.sort === key;
       th.classList.toggle('sorted', active);
       th.setAttribute('aria-sort', active ? (dir === 1 ? 'ascending' : 'descending') : 'none');
-      th.textContent = active ? `${base} ${dir === 1 ? '▲' : '▼'}` : base;
+      btn.textContent = active ? `${base} ${dir === 1 ? '▲' : '▼'}` : base;
     });
 
     const rows = state.transactions.filter((r) => {
@@ -4644,7 +4869,15 @@ input[type="range"]:focus-visible,
       b.setAttribute('aria-selected', String(isAct));
       b.setAttribute('tabindex', isAct ? '0' : '-1');
     });
-    document.querySelectorAll('.dock-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+    document.querySelectorAll('.dock-btn').forEach((b) => {
+      const isAct = b.dataset.tab === tabId;
+      b.classList.toggle('active', isAct);
+      if (isAct) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    if (window.innerWidth <= 720 && window.scrollY > 120) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     cancelDwell();
     vibrate(6);
     requestAnimationFrame(() => {
@@ -4730,12 +4963,14 @@ input[type="range"]:focus-visible,
     };
 
     canvas.addEventListener('pointerdown', (e) => {
-      if (canvas.setPointerCapture) try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      if (e.pointerType === 'mouse' && canvas.setPointerCapture) {
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      }
       queue(e);
     });
     canvas.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'mouse' || e.buttons > 0) queue(e);
-    });
+      if (e.pointerType === 'mouse' || (e.pointerType === 'touch' && e.isPrimary)) queue(e);
+    }, { passive: true });
     canvas.addEventListener('pointerleave', () => {
       if (pendingRaf) { cancelAnimationFrame(pendingRaf); pendingRaf = 0; }
       if (state.hover[hoverKey] !== -1) {
@@ -4844,6 +5079,7 @@ input[type="range"]:focus-visible,
   ['pointerdown', 'scroll', 'wheel'].forEach((ev) => window.addEventListener(ev, cancelDwell, { passive: true }));
 
   document.addEventListener('focusin', (e) => {
+    if (document.documentElement.classList.contains('pointer-active')) return;
     const target = e.target.closest ? e.target.closest('[data-desc]') : null;
     if (!target || !target.matches(':focus-visible')) return;
     cancelDwell();
@@ -5105,18 +5341,13 @@ input[type="range"]:focus-visible,
     });
 
     document.querySelectorAll('table.ledger thead th[data-sort]').forEach((th) => {
-      const doSort = () => {
+      const btn = th.querySelector('.th-sort-btn');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
         const k = th.dataset.sort;
         if (state.ledgerSort.key === k) state.ledgerSort.dir *= -1;
         else { state.ledgerSort.key = k; state.ledgerSort.dir = k === 'date' || k === 'amount' ? -1 : 1; }
         renderLedger();
-      };
-      th.addEventListener('click', doSort);
-      th.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          doSort();
-        }
       });
     });
 
@@ -5305,6 +5536,15 @@ input[type="range"]:focus-visible,
       });
       document.querySelectorAll('.canvas-wrap').forEach((w) => ro.observe(w));
     }
+
+    document.addEventListener('pointerdown', () => {
+      document.documentElement.classList.add('pointer-active');
+    }, { passive: true, capture: true });
+    document.addEventListener('keydown', (e) => {
+      if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+        document.documentElement.classList.remove('pointer-active');
+      }
+    }, { capture: true });
 
     window.addEventListener('beforeunload', () => {
       if (mcWorker) mcWorker.terminate();
