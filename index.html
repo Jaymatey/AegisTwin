@@ -1814,6 +1814,8 @@ html[data-contrast="high"] .dock-btn.active {
 html:not(.pointer-active) .canvas-wrap canvas:focus-visible,
 html:not(.pointer-active) #svgSankey:focus-visible,
 html:not(.pointer-active) .queue-list:focus-visible,
+html:not(.pointer-active) .table-scroll:focus-visible,
+html:not(.pointer-active) .cmd-list:focus-visible,
 html:not(.pointer-active) input[type="range"]:focus-visible,
 html:not(.pointer-active) .dropzone:focus-visible,
 html:not(.pointer-active) .cmd-item:focus-visible {
@@ -1824,7 +1826,9 @@ html:not(.pointer-active) .cmd-item:focus-visible {
 
 #svgSankey:focus,
 .canvas-wrap canvas:focus,
-.queue-list:focus {
+.queue-list:focus,
+.table-scroll:focus,
+.cmd-list:focus {
   outline: none;
 }
 
@@ -2486,7 +2490,7 @@ html:not(.pointer-active) .cmd-item:focus-visible {
             <button id="btnPageNext" class="ctrl-btn" type="button" style="height:32px;padding:0 10px;">Next</button>
           </div>
 
-          <div class="table-scroll">
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Transactions ledger table">
             <table class="ledger">
               <thead>
                 <tr>
@@ -2551,7 +2555,7 @@ html:not(.pointer-active) .cmd-item:focus-visible {
       <button class="ctrl-btn" type="button" data-close-modal="modalCmd">Esc</button>
     </div>
     <input id="cmdInput" class="text-input" style="width:100%;" type="text" placeholder="Type a module, sandbox profile, crisis preset, or action..." autocomplete="off" />
-    <ul id="cmdList" class="cmd-list"></ul>
+    <ul id="cmdList" class="cmd-list" tabindex="0" aria-label="Available commands"></ul>
   </div>
 </div>
 
