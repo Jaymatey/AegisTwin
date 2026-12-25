@@ -6,16 +6,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self';" />
 <meta name="referrer" content="no-referrer" />
 <meta name="description" content="AegisTwin is a zero-knowledge, client-side financial digital twin with Sankey cashflow analytics, 50,000-path Monte Carlo stress-testing, Benford's Law forensic auditing, subscription kill-switch modeling, and AES-256-GCM encrypted local vaults." />
-<link rel="canonical" href="https://aegistwin.app/" />
+<link rel="canonical" href="https://jaymatey.github.io/AegisTwin/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AegisTwin — Zero-Knowledge Financial Digital Twin" />
 <meta property="og:description" content="Client-side financial digital twin featuring cashflow Sankey allocation, fat-tail Monte Carlo stress-testing, Benford's Law forensic audit, and AES-256-GCM encrypted vaults." />
-<meta property="og:image" content="https://aegistwin.app/logo.png" />
-<meta property="og:url" content="https://aegistwin.app/" />
+<meta property="og:image" content="https://jaymatey.github.io/AegisTwin/logo.png" />
+<meta property="og:url" content="https://jaymatey.github.io/AegisTwin/" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="AegisTwin — Zero-Knowledge Financial Digital Twin" />
 <meta name="twitter:description" content="Zero-knowledge local financial digital twin with Monte Carlo stress-testing and forensic accounting." />
-<meta name="twitter:image" content="https://aegistwin.app/logo.png" />
+<meta name="twitter:image" content="https://jaymatey.github.io/AegisTwin/logo.png" />
 <title>AegisTwin — Zero-Knowledge Financial Digital Twin</title>
 <link rel="icon" type="image/png" href="logo.png" />
 <link rel="apple-touch-icon" href="logo.png" />
@@ -522,6 +522,7 @@ html[data-theme="light"] .icon-moon { opacity: 0; transform: rotate(60deg) scale
 .nav-bar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 16px;
   padding: 6px;
@@ -530,7 +531,6 @@ html[data-theme="light"] .icon-moon { opacity: 0; transform: rotate(60deg) scale
   border: 1px solid var(--border);
   border-top-color: var(--border-top);
   box-shadow: var(--shadow), var(--inner-glow);
-  overflow-x: auto;
 }
 
 .tab-btn {
@@ -1812,7 +1812,7 @@ html[data-contrast="high"] .dock-btn.active {
 }
 
 html:not(.pointer-active) .canvas-wrap canvas:focus-visible,
-html:not(.pointer-active) .sk-group:focus-visible,
+html:not(.pointer-active) #svgSankey:focus-visible,
 html:not(.pointer-active) .queue-list:focus-visible,
 html:not(.pointer-active) input[type="range"]:focus-visible,
 html:not(.pointer-active) .dropzone:focus-visible,
@@ -1822,7 +1822,7 @@ html:not(.pointer-active) .cmd-item:focus-visible {
   box-shadow: 0 0 0 4px var(--accent-glow);
 }
 
-.sk-group:focus,
+#svgSankey:focus,
 .canvas-wrap canvas:focus,
 .queue-list:focus {
   outline: none;
@@ -2018,12 +2018,12 @@ html:not(.pointer-active) .cmd-item:focus-visible {
       </select>
 
       <button id="btnReport" class="ctrl-btn" type="button" data-desc="Export a print-ready standalone HTML executive report with chart snapshots or a complete JSON data bundle.">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span class="btn-label-hide-sm">Full Report</span>
       </button>
 
       <button id="btnVault" class="ctrl-btn" type="button" data-desc="Encrypt or decrypt your workspace using native Web Crypto PBKDF2 and AES-GCM 256-bit encryption.">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <span class="btn-label-hide-sm">Vault</span>
       </button>
 
@@ -2032,21 +2032,21 @@ html:not(.pointer-active) .cmd-item:focus-visible {
       </button>
 
       <button id="btnCmd" class="ctrl-btn" type="button" data-desc="Open the Quick Command Palette to jump across modules, load profiles, or trigger presets from the keyboard.">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <span class="kbd-hint">/</span>
       </button>
 
       <button id="btnTheme" class="ctrl-btn" type="button" aria-label="Toggle light or dark appearance" data-desc="Toggle between Dark and Light appearance modes smoothly across all panels and data visualizations.">
         <span class="theme-icon-wrap" aria-hidden="true">
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg aria-hidden="true" focusable="false" class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg aria-hidden="true" focusable="false" class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </span>
         <span id="themeLabel" class="btn-label-hide-sm">Dark</span>
         <span class="kbd-hint">T</span>
       </button>
 
       <button id="btnContrast" class="ctrl-btn" type="button" aria-pressed="false" aria-label="Toggle high contrast mode" data-desc="Toggle WCAG AAA high-contrast styling independently in either Light or Dark mode, adding high-legibility borders and dashed chart patterns.">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor"/></svg>
+        <svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor"/></svg>
         <span id="contrastLabel" class="btn-label-hide-sm">Standard</span>
         <span class="kbd-hint">C</span>
       </button>
@@ -2122,11 +2122,11 @@ html:not(.pointer-active) .cmd-item:focus-visible {
             </div>
             <div class="header-actions">
               <button class="dl-btn" type="button" data-export="synthesis-md" title="Download Synthesis as Markdown">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 MD
               </button>
               <button class="dl-btn" type="button" data-export="kpi-json" title="Download KPI Metrics as JSON">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 JSON
               </button>
             </div>
@@ -2134,7 +2134,7 @@ html:not(.pointer-active) .cmd-item:focus-visible {
 
           <div class="health-wrap">
             <div class="ring-box">
-              <svg viewBox="0 0 120 120" aria-hidden="true">
+              <svg focusable="false" viewBox="0 0 120 120" aria-hidden="true">
                 <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border)" stroke-width="9"/>
                 <circle id="healthArc" cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition: stroke-dashoffset 520ms cubic-bezier(0.22,1,0.36,1), stroke var(--ease-theme)"/>
               </svg>
@@ -2156,14 +2156,14 @@ html:not(.pointer-active) .cmd-item:focus-visible {
               </div>
               <div class="header-actions">
                 <button class="dl-btn" type="button" data-export="sankey-svg" title="Download Sankey as SVG">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   SVG
                 </button>
               </div>
             </div>
             <div id="sankeyCallout" class="callout-bar" aria-live="polite">Hover any cashflow ribbon to inspect share of income</div>
             <div class="sankey-wrap">
-              <svg id="svgSankey" viewBox="0 0 720 284" role="group" aria-label="Cashflow Sankey Diagram"></svg>
+              <svg id="svgSankey" viewBox="0 0 720 284" tabindex="0" role="img" aria-label="Cashflow Sankey Diagram. Use Left, Right, Up, or Down arrow keys to inspect cashflow allocations."></svg>
             </div>
           </article>
 
@@ -2181,11 +2181,11 @@ html:not(.pointer-active) .cmd-item:focus-visible {
                   <button class="seg-btn" type="button" data-tview="year">Y</button>
                 </div>
                 <button class="dl-btn" type="button" data-export="trend-png" title="Download Trend Chart as PNG">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   PNG
                 </button>
                 <button class="dl-btn" type="button" data-export="trend-csv" title="Download Monthly Data as CSV">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   CSV
                 </button>
               </div>
@@ -2313,11 +2313,11 @@ html:not(.pointer-active) .cmd-item:focus-visible {
               </div>
               <div class="header-actions">
                 <button class="dl-btn" type="button" data-export="mc-png" title="Download Fan Chart as PNG">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   PNG
                 </button>
                 <button class="dl-btn" type="button" data-export="mc-csv" title="Download Percentile Curves as CSV">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   CSV
                 </button>
               </div>
@@ -2336,7 +2336,7 @@ html:not(.pointer-active) .cmd-item:focus-visible {
               </div>
               <div class="header-actions">
                 <button class="dl-btn" type="button" data-export="hist-png" title="Download Histogram as PNG">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   PNG
                 </button>
               </div>
@@ -2360,11 +2360,11 @@ html:not(.pointer-active) .cmd-item:focus-visible {
             </div>
             <div class="header-actions">
               <button class="dl-btn" type="button" data-export="benford-png" title="Download Benford Chart as PNG">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 PNG
               </button>
               <button class="dl-btn" type="button" data-export="benford-csv" title="Download Benford Table as CSV">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 CSV
               </button>
             </div>
@@ -2399,11 +2399,11 @@ html:not(.pointer-active) .cmd-item:focus-visible {
             </div>
             <div class="header-actions">
               <button class="dl-btn" type="button" data-export="anomalies-csv" title="Download Anomalies as CSV">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 CSV
               </button>
               <button class="dl-btn" type="button" data-export="anomalies-json" title="Download Anomalies as JSON">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 JSON
               </button>
             </div>
@@ -2427,7 +2427,7 @@ html:not(.pointer-active) .cmd-item:focus-visible {
               <button id="btnKillNonEss" class="ctrl-btn" type="button">Kill Non-Essential</button>
               <button id="btnRestoreSubs" class="ctrl-btn" type="button">Restore All</button>
               <button class="dl-btn" type="button" data-export="subs-csv" title="Download Subscriptions as CSV">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 CSV
               </button>
             </div>
@@ -2447,11 +2447,11 @@ html:not(.pointer-active) .cmd-item:focus-visible {
             </div>
             <div class="header-actions">
               <button class="dl-btn" type="button" data-export="ledger-csv" title="Download Ledger as CSV">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 CSV
               </button>
               <button class="dl-btn" type="button" data-export="ledger-json" title="Download Ledger as JSON">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 JSON
               </button>
             </div>
@@ -2523,23 +2523,23 @@ html:not(.pointer-active) .cmd-item:focus-visible {
 
 <nav class="mobile-dock" aria-label="Mobile module switcher">
   <button class="dock-btn active" type="button" data-tab="overview" aria-current="page">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+    <svg focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
     <span>Overview</span>
   </button>
   <button class="dock-btn" type="button" data-tab="montecarlo">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <svg focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
     <span>Stress</span>
   </button>
   <button class="dock-btn" type="button" data-tab="forensic">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <svg focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     <span>Forensic</span>
   </button>
   <button class="dock-btn" type="button" data-tab="subs">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+    <svg focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
     <span>Radar</span>
   </button>
   <button class="dock-btn" type="button" data-tab="ledger">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    <svg focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
     <span>Ledger</span>
   </button>
 </nav>
@@ -3305,7 +3305,7 @@ html:not(.pointer-active) .cmd-item:focus-visible {
       const rightBar = rightRoundedRectPath(rightX, y2a, nodeW, rH, 5);
       const pct = ((val / denom) * 100).toFixed(1);
 
-      ribbonsHtml += `<g class="sk-group" tabindex="0" role="button" aria-label="${escHtml(name)}: ${fmtCurrency(val)} (${pct}% of inflow)" data-label="${escHtml(name)}" data-val="${fmtCurrency(val)}" data-pct="${pct}%">`;
+      ribbonsHtml += `<g class="sk-group" data-label="${escHtml(name)}" data-val="${fmtCurrency(val)}" data-pct="${pct}%">`;
       ribbonsHtml += `<path d="${fillPath}" fill="url(#skGrad${idx})"/>`;
       ribbonsHtml += `<path d="${topCurve}" fill="none" stroke="${color}" stroke-opacity="${hc ? 0.92 : 0.34}" stroke-width="${hc ? 1.4 : 0.9}"/>`;
       ribbonsHtml += `<path d="${botCurve}" fill="none" stroke="${color}" stroke-opacity="${hc ? 0.78 : 0.22}" stroke-width="${hc ? 1.2 : 0.8}"/>`;
@@ -3330,32 +3330,42 @@ html:not(.pointer-active) .cmd-item:focus-visible {
     $('sankeyCallout').innerHTML = resetMsg;
 
     const groupArr = Array.from(groups);
-    groupArr.forEach((g, idx) => {
-      const activate = () => {
-        groupArr.forEach((o) => { o.style.opacity = o === g ? '1' : '0.24'; });
-        $('sankeyCallout').innerHTML = `<strong>${escHtml(g.dataset.label)}</strong> <span>${escHtml(g.dataset.val)} • ${escHtml(g.dataset.pct)} of gross inflow</span>`;
-      };
-      const reset = () => {
+    let activeIdx = -1;
+    const highlight = (idx) => {
+      activeIdx = idx;
+      if (idx < 0 || idx >= groupArr.length) {
         groupArr.forEach((o) => { o.style.opacity = '1'; });
         $('sankeyCallout').innerHTML = resetMsg;
-      };
-      g.addEventListener('pointerenter', activate);
-      g.addEventListener('pointerdown', activate);
-      g.addEventListener('pointerleave', reset);
-      g.addEventListener('focus', activate);
-      g.addEventListener('blur', reset);
-      g.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-          e.preventDefault();
-          groupArr[(idx + 1) % groupArr.length].focus();
-        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          groupArr[(idx - 1 + groupArr.length) % groupArr.length].focus();
-        } else if (e.key === 'Escape') {
-          g.blur();
-        }
-      });
+        return;
+      }
+      const g = groupArr[idx];
+      groupArr.forEach((o, i) => { o.style.opacity = i === idx ? '1' : '0.24'; });
+      $('sankeyCallout').innerHTML = `<strong>${escHtml(g.dataset.label)}</strong> <span>${escHtml(g.dataset.val)} • ${escHtml(g.dataset.pct)} of gross inflow</span>`;
+    };
+    groupArr.forEach((g, idx) => {
+      g.addEventListener('pointerenter', () => highlight(idx));
+      g.addEventListener('pointerdown', () => highlight(idx));
+      g.addEventListener('pointerleave', () => highlight(-1));
     });
+    svg.onkeydown = (e) => {
+      if (!groupArr.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        highlight(activeIdx < 0 ? 0 : (activeIdx + 1) % groupArr.length);
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        highlight(activeIdx < 0 ? groupArr.length - 1 : (activeIdx - 1 + groupArr.length) % groupArr.length);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        highlight(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        highlight(groupArr.length - 1);
+      } else if (e.key === 'Escape') {
+        highlight(-1);
+      }
+    };
+    svg.onblur = () => highlight(-1);
   }
 
   function setupCanvas(canvas, forcedW = 0, forcedH = 0) {
