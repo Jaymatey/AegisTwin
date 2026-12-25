@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self';" />
+<meta name="referrer" content="no-referrer" />
 <title>AegisTwin — Zero-Knowledge Financial Digital Twin</title>
 <link rel="icon" type="image/png" href="logo.png" />
 <link rel="apple-touch-icon" href="logo.png" />
@@ -1714,9 +1716,87 @@ html[data-contrast="high"] .dock-btn.active {
   .ctrl-btn .btn-label-hide-sm { display: none; }
   #toast { bottom: 82px; }
 }
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 120;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--bg-solid);
+  font: 700 0.85rem/1 var(--font-sans);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  transition: top 140ms ease;
+}
+.skip-link:focus {
+  top: 14px;
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.canvas-wrap canvas:focus-visible,
+.sk-group:focus-visible,
+table.ledger thead th[data-sort]:focus-visible,
+input[type="range"]:focus-visible,
+.dropzone:focus-visible,
+.cmd-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+.sk-group:focus {
+  outline: none;
+}
+
+.kbd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.kbd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+.kbd-row kbd {
+  font: 700 0.72rem/1 var(--font-mono);
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--glass);
+  border: 1px solid var(--border-hover);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.pass-meter {
+  font: 600 0.74rem/1.2 var(--font-mono);
+  color: var(--text-muted);
+}
+.btn-danger {
+  border-color: color-mix(in srgb, var(--bad) 55%, transparent);
+  color: var(--bad);
+}
+.btn-danger:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--bad) 16%, var(--glass));
+  border-color: var(--bad);
+}
+@media (max-width: 720px) {
+  .kbd-grid { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
 </head>
 <body>
+<a href="#mainContent" class="skip-link">Skip to main content</a>
 <div class="app-shell">
   <header class="topbar">
     <div class="brand">
@@ -1748,6 +1828,10 @@ html[data-contrast="high"] .dock-btn.active {
         <span class="btn-label-hide-sm">Vault</span>
       </button>
 
+      <button id="btnShortcuts" class="ctrl-btn" type="button" aria-label="Keyboard shortcuts" data-desc="View all keyboard shortcuts and navigation controls (press ?).">
+        <span class="kbd-hint">?</span>
+      </button>
+
       <button id="btnCmd" class="ctrl-btn" type="button" data-desc="Open the Quick Command Palette to jump across modules, load profiles, or trigger presets from the keyboard.">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <span class="kbd-hint">/</span>
@@ -1770,26 +1854,26 @@ html[data-contrast="high"] .dock-btn.active {
     </div>
   </header>
 
-  <nav class="nav-bar" aria-label="Primary modules">
-    <button class="tab-btn active" type="button" data-tab="overview" data-desc="Executive cashflow overview, composite health score, Sankey flow allocation, and monthly trend scrubbing.">
+  <nav class="nav-bar" role="tablist" aria-label="Primary modules">
+    <button id="tabBtn-overview" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="tab-overview" tabindex="0" data-tab="overview" data-desc="Executive cashflow overview, composite health score, Sankey flow allocation, and monthly trend scrubbing.">
       <span class="tab-idx">1</span> Overview
     </button>
-    <button class="tab-btn" type="button" data-tab="montecarlo" data-desc="Low-memory fat-tail Monte Carlo simulator running up to 50,000 economic shock paths in a dedicated background worker.">
+    <button id="tabBtn-montecarlo" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-montecarlo" tabindex="-1" data-tab="montecarlo" data-desc="Low-memory fat-tail Monte Carlo simulator running up to 50,000 economic shock paths in a dedicated background worker.">
       <span class="tab-idx">2</span> Stress-Tester
     </button>
-    <button class="tab-btn" type="button" data-tab="forensic" data-desc="Forensic accounting engine using Benford's Law first-digit analysis, Z-score outliers, duplicate detection, and stealth-inflation alerts.">
+    <button id="tabBtn-forensic" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-forensic" tabindex="-1" data-tab="forensic" data-desc="Forensic accounting engine using Benford's Law first-digit analysis, Z-score outliers, duplicate detection, and stealth-inflation alerts.">
       <span class="tab-idx">3</span> Forensic Lab
     </button>
-    <button class="tab-btn" type="button" data-tab="subs" data-desc="Recurring charge detector with 10-year compounded opportunity cost and interactive Kill-Switch linked directly to the Stress-Tester.">
+    <button id="tabBtn-subs" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-subs" tabindex="-1" data-tab="subs" data-desc="Recurring charge detector with 10-year compounded opportunity cost and interactive Kill-Switch linked directly to the Stress-Tester.">
       <span class="tab-idx">4</span> Subscription Radar
     </button>
-    <button class="tab-btn" type="button" data-tab="ledger" data-desc="Local RFC-4180 CSV importer, Quick Add transaction bar, and deterministic Smart Rules with exact merchant memory.">
+    <button id="tabBtn-ledger" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-ledger" tabindex="-1" data-tab="ledger" data-desc="Local RFC-4180 CSV importer, Quick Add transaction bar, and deterministic Smart Rules with exact merchant memory.">
       <span class="tab-idx">5</span> Smart Ledger
     </button>
   </nav>
 
-  <main>
-    <section id="tab-overview" class="module active">
+  <main id="mainContent" tabindex="-1">
+    <section id="tab-overview" class="module active" role="tabpanel" aria-labelledby="tabBtn-overview">
       <div class="stack">
         <div class="grid-4 stagger">
           <article id="cardKpiNet" class="panel kpi-card" style="--kpi-tone: var(--good);">
@@ -1876,7 +1960,7 @@ html[data-contrast="high"] .dock-btn.active {
                 </button>
               </div>
             </div>
-            <div id="sankeyCallout" class="callout-bar">Hover any cashflow ribbon to inspect share of income</div>
+            <div id="sankeyCallout" class="callout-bar" aria-live="polite">Hover any cashflow ribbon to inspect share of income</div>
             <div class="sankey-wrap">
               <svg id="svgSankey" viewBox="0 0 720 284" role="img" aria-label="Cashflow Sankey Diagram"></svg>
             </div>
@@ -1905,16 +1989,16 @@ html[data-contrast="high"] .dock-btn.active {
                 </button>
               </div>
             </div>
-            <div id="trendCallout" class="callout-bar">Move pointer or drag across chart to inspect monthly metrics</div>
+            <div id="trendCallout" class="callout-bar" aria-live="polite">Move pointer or drag across chart to inspect monthly metrics</div>
             <div class="canvas-wrap">
-              <canvas id="canvasTrend"></canvas>
+              <canvas id="canvasTrend" tabindex="0" role="img" aria-label="Cashflow Trend Chart. Use Left and Right arrow keys to inspect periods, Home and End to jump."></canvas>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="tab-montecarlo" class="module">
+    <section id="tab-montecarlo" class="module" role="tabpanel" aria-labelledby="tabBtn-montecarlo">
       <div class="grid-mc stagger">
         <article class="panel">
           <div class="panel-header">
@@ -2037,9 +2121,9 @@ html[data-contrast="high"] .dock-btn.active {
                 </button>
               </div>
             </div>
-            <div id="mcCallout" class="callout-bar">Move pointer or drag across chart to inspect real wealth percentiles</div>
+            <div id="mcCallout" class="callout-bar" aria-live="polite">Move pointer or drag across chart to inspect real wealth percentiles</div>
             <div class="canvas-wrap tall">
-              <canvas id="canvasMC"></canvas>
+              <canvas id="canvasMC" tabindex="0" role="img" aria-label="Monte Carlo Wealth Fan Chart. Use Left and Right arrow keys to inspect years, Home and End to jump."></canvas>
             </div>
           </article>
 
@@ -2056,16 +2140,16 @@ html[data-contrast="high"] .dock-btn.active {
                 </button>
               </div>
             </div>
-            <div id="histCallout" class="callout-bar">Hover or drag bars to inspect probability density buckets</div>
+            <div id="histCallout" class="callout-bar" aria-live="polite">Hover or drag bars to inspect probability density buckets</div>
             <div class="canvas-wrap short">
-              <canvas id="canvasHist"></canvas>
+              <canvas id="canvasHist" tabindex="0" role="img" aria-label="Terminal Wealth Distribution Histogram. Use Left and Right arrow keys to inspect buckets."></canvas>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="tab-forensic" class="module">
+    <section id="tab-forensic" class="module" role="tabpanel" aria-labelledby="tabBtn-forensic">
       <div class="grid-forensic stagger">
         <article class="panel">
           <div class="panel-header">
@@ -2100,9 +2184,9 @@ html[data-contrast="high"] .dock-btn.active {
             </div>
           </div>
 
-          <div id="benfordCallout" class="callout-bar">Hover or drag digits 1-9 to inspect observed vs. Benford expected frequency</div>
+          <div id="benfordCallout" class="callout-bar" aria-live="polite">Hover or drag digits 1-9 to inspect observed vs. Benford expected frequency</div>
           <div class="canvas-wrap">
-            <canvas id="canvasBenford"></canvas>
+            <canvas id="canvasBenford" tabindex="0" role="img" aria-label="Benford's Law First-Digit Audit Chart. Use Left and Right arrow keys to inspect digits 1 through 9."></canvas>
           </div>
         </article>
 
@@ -2130,7 +2214,7 @@ html[data-contrast="high"] .dock-btn.active {
       </div>
     </section>
 
-    <section id="tab-subs" class="module">
+    <section id="tab-subs" class="module" role="tabpanel" aria-labelledby="tabBtn-subs">
       <div class="stack">
         <article class="panel stagger">
           <div class="panel-header">
@@ -2152,7 +2236,7 @@ html[data-contrast="high"] .dock-btn.active {
       </div>
     </section>
 
-    <section id="tab-ledger" class="module">
+    <section id="tab-ledger" class="module" role="tabpanel" aria-labelledby="tabBtn-ledger">
       <div class="stack">
         <article class="panel stagger">
           <div class="panel-header">
@@ -2205,10 +2289,10 @@ html[data-contrast="high"] .dock-btn.active {
             <table class="ledger">
               <thead>
                 <tr>
-                  <th data-sort="date" class="sorted" data-desc="Sort ledger chronologically by transaction date.">Date ▼</th>
-                  <th data-sort="desc" data-desc="Sort alphabetically by cleaned merchant or transaction description.">Merchant / Description</th>
-                  <th data-sort="category" data-desc="Assign or correct category to save an exact merchant rule locally.">Category</th>
-                  <th data-sort="amount" style="text-align:right;" data-desc="Sort numerically by signed transaction amount (inflow positive, outflow negative).">Amount</th>
+                  <th data-sort="date" class="sorted" tabindex="0" role="button" aria-sort="descending" data-desc="Sort ledger chronologically by transaction date (press Enter or Space).">Date ▼</th>
+                  <th data-sort="desc" tabindex="0" role="button" aria-sort="none" data-desc="Sort alphabetically by cleaned merchant or transaction description (press Enter or Space).">Merchant / Description</th>
+                  <th data-sort="category" tabindex="0" role="button" aria-sort="none" data-desc="Sort by category (press Enter or Space).">Category</th>
+                  <th data-sort="amount" tabindex="0" role="button" aria-sort="none" style="text-align:right;" data-desc="Sort numerically by signed transaction amount (press Enter or Space).">Amount</th>
                   <th style="width:42px; cursor:default;" aria-label="Remove row"></th>
                 </tr>
               </thead>
@@ -2222,7 +2306,7 @@ html[data-contrast="high"] .dock-btn.active {
 
   <footer class="footer">
     <span>Probabilistic simulations and forensic indicators are educational and experimental tools — not licensed financial, legal, or tax advice.</span>
-    <span>Shortcuts: <strong>/</strong> Command • <strong>1–5</strong> Modules • <strong>T</strong> Theme • <strong>C</strong> Contrast</span>
+    <span>Shortcuts: <strong>?</strong> Help • <strong>/</strong> Command • <strong>1–5</strong> Modules • <strong>←/→</strong> Charts • <strong>T</strong> Theme • <strong>C</strong> Contrast</span>
   </footer>
 </div>
 
@@ -2253,18 +2337,20 @@ html[data-contrast="high"] .dock-btn.active {
     <div class="panel-header">
       <div class="panel-title-group">
         <h3 id="vaultTitle" class="panel-title">Encrypted Local Vault (AES-GCM 256)</h3>
-        <p class="panel-sub">Derives an ephemeral key via PBKDF2-SHA256 (210,000 iterations)</p>
+        <p class="panel-sub">PBKDF2-SHA256 (600,000 iterations) + AES-256-GCM with AAD</p>
       </div>
       <button class="ctrl-btn" type="button" data-close-modal="modalVault">Esc</button>
     </div>
     <div class="stack">
-      <input id="vaultPass" class="text-input" style="width:100%;" type="password" placeholder="Enter vault passphrase (min 6 characters)" />
+      <input id="vaultPass" class="text-input" style="width:100%;" type="password" autocomplete="new-password" spellcheck="false" placeholder="Enter vault passphrase (min 12 characters)" aria-label="Vault passphrase" />
+      <div id="vaultStrength" class="pass-meter" aria-live="polite">Passphrase strength: enter at least 12 characters</div>
       <div class="toolbar" style="margin-bottom:0;">
         <button id="btnVaultExport" class="ctrl-btn active" type="button">Encrypt & Download .aegis</button>
         <input id="vaultFileInput" type="file" accept=".aegis,application/json" hidden />
         <button id="btnVaultImport" class="ctrl-btn" type="button">Decrypt & Restore .aegis</button>
+        <button id="btnWipeLocal" class="ctrl-btn btn-danger" type="button" title="Clear local IndexedDB and localStorage">Wipe Local Data</button>
       </div>
-      <p style="font-size:0.76rem; color:var(--text-muted);">Your passphrase never leaves memory. State is also cached locally in IndexedDB for instant reload persistence.</p>
+      <p style="font-size:0.76rem; color:var(--text-muted);">Your passphrase is cleared from memory immediately after use. State is cached locally in IndexedDB unless wiped.</p>
     </div>
   </div>
 </div>
@@ -2281,6 +2367,33 @@ html[data-contrast="high"] .dock-btn.active {
     <div class="toolbar" style="margin-bottom:0;">
       <button id="btnExportFullHtml" class="ctrl-btn active" type="button">Download Standalone .HTML Report</button>
       <button id="btnExportFullJson" class="ctrl-btn" type="button">Download Complete .JSON Bundle</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="modalShortcuts" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+  <div class="modal-card">
+    <div class="panel-header" style="margin-bottom:10px;">
+      <div class="panel-title-group">
+        <h3 id="shortcutsTitle" class="panel-title">Keyboard Controls & Shortcuts</h3>
+        <p class="panel-sub">Full keyboard navigation across modules, charts, tables, and modals</p>
+      </div>
+      <button class="ctrl-btn" type="button" data-close-modal="modalShortcuts">Esc</button>
+    </div>
+    <div class="kbd-grid">
+      <div class="kbd-row"><span>Command Palette</span><kbd>/ or Ctrl+K</kbd></div>
+      <div class="kbd-row"><span>Keyboard Help</span><kbd>?</kbd></div>
+      <div class="kbd-row"><span>Switch Modules</span><kbd>1 – 5</kbd></div>
+      <div class="kbd-row"><span>Cycle Modules</span><kbd>[ / ]</kbd></div>
+      <div class="kbd-row"><span>Toggle Theme</span><kbd>T</kbd></div>
+      <div class="kbd-row"><span>Toggle High Contrast</span><kbd>C</kbd></div>
+      <div class="kbd-row"><span>Open Local Vault</span><kbd>V</kbd></div>
+      <div class="kbd-row"><span>Export Full Report</span><kbd>E</kbd></div>
+      <div class="kbd-row"><span>Search Smart Ledger</span><kbd>S</kbd></div>
+      <div class="kbd-row"><span>Quick Add Transaction</span><kbd>N</kbd></div>
+      <div class="kbd-row"><span>Scrub Focused Chart</span><kbd>← / → / Home / End</kbd></div>
+      <div class="kbd-row"><span>Close Modal / Tip</span><kbd>Esc</kbd></div>
     </div>
   </div>
 </div>
@@ -2356,7 +2469,18 @@ html[data-contrast="high"] .dock-btn.active {
     mcDirty: true,
     mcRunId: 0,
     analytics: null,
-    merchantRules: (() => { try { return JSON.parse(localStorage.getItem('aegis_merchant_rules') || '{}'); } catch (_) { return {}; } })(),
+    merchantRules: (() => {
+      const clean = Object.create(null);
+      try {
+        const raw = JSON.parse(localStorage.getItem('aegis_merchant_rules') || '{}');
+        if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+          for (const [k, v] of Object.entries(raw)) {
+            if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && CATEGORIES.includes(v)) clean[k] = v;
+          }
+        }
+      } catch (_) {}
+      return clean;
+    })(),
     hover: { trend: -1, mc: -1, hist: -1, benford: -1 },
     theme: safeStorageGet('aegis_theme', 'dark'),
     contrast: safeStorageGet('aegis_contrast', 'standard')
@@ -2513,7 +2637,7 @@ html[data-contrast="high"] .dock-btn.active {
 
   function saveMerchantRule(desc, category) {
     const key = normalizeMerchant(desc);
-    if (!key || !CATEGORIES.includes(category)) return;
+    if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype' || !CATEGORIES.includes(category)) return;
     state.merchantRules[key] = category;
     try { localStorage.setItem('aegis_merchant_rules', JSON.stringify(state.merchantRules)); } catch (_) {}
     updateClassifierStatus();
@@ -2958,7 +3082,7 @@ html[data-contrast="high"] .dock-btn.active {
       const rightBar = rightRoundedRectPath(rightX, y2a, nodeW, rH, 5);
       const pct = ((val / denom) * 100).toFixed(1);
 
-      ribbonsHtml += `<g class="sk-group" data-label="${escHtml(name)}" data-val="${fmtCurrency(val)}" data-pct="${pct}%">`;
+      ribbonsHtml += `<g class="sk-group" tabindex="0" role="button" aria-label="${escHtml(name)}: ${fmtCurrency(val)} (${pct}% of inflow)" data-label="${escHtml(name)}" data-val="${fmtCurrency(val)}" data-pct="${pct}%">`;
       ribbonsHtml += `<path d="${fillPath}" fill="url(#skGrad${idx})"/>`;
       ribbonsHtml += `<path d="${topCurve}" fill="none" stroke="${color}" stroke-opacity="${hc ? 0.92 : 0.34}" stroke-width="${hc ? 1.4 : 0.9}"/>`;
       ribbonsHtml += `<path d="${botCurve}" fill="none" stroke="${color}" stroke-opacity="${hc ? 0.78 : 0.22}" stroke-width="${hc ? 1.2 : 0.8}"/>`;
@@ -2982,16 +3106,31 @@ html[data-contrast="high"] .dock-btn.active {
     const resetMsg = `Total inflow <strong>${fmtCurrency(a.grossIncome)}</strong> • Hover any flow to inspect breakdown`;
     $('sankeyCallout').innerHTML = resetMsg;
 
-    groups.forEach((g) => {
+    const groupArr = Array.from(groups);
+    groupArr.forEach((g, idx) => {
       const activate = () => {
-        groups.forEach((o) => { o.style.opacity = o === g ? '1' : '0.24'; });
+        groupArr.forEach((o) => { o.style.opacity = o === g ? '1' : '0.24'; });
         $('sankeyCallout').innerHTML = `<strong>${escHtml(g.dataset.label)}</strong> <span>${escHtml(g.dataset.val)} • ${escHtml(g.dataset.pct)} of gross inflow</span>`;
+      };
+      const reset = () => {
+        groupArr.forEach((o) => { o.style.opacity = '1'; });
+        $('sankeyCallout').innerHTML = resetMsg;
       };
       g.addEventListener('pointerenter', activate);
       g.addEventListener('pointerdown', activate);
-      g.addEventListener('pointerleave', () => {
-        groups.forEach((o) => { o.style.opacity = '1'; });
-        $('sankeyCallout').innerHTML = resetMsg;
+      g.addEventListener('pointerleave', reset);
+      g.addEventListener('focus', activate);
+      g.addEventListener('blur', reset);
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          groupArr[(idx + 1) % groupArr.length].focus();
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          groupArr[(idx - 1 + groupArr.length) % groupArr.length].focus();
+        } else if (e.key === 'Escape') {
+          g.blur();
+        }
       });
     });
   }
@@ -3900,6 +4039,7 @@ html[data-contrast="high"] .dock-btn.active {
       th.dataset.label = base;
       const active = th.dataset.sort === key;
       th.classList.toggle('sorted', active);
+      th.setAttribute('aria-sort', active ? (dir === 1 ? 'ascending' : 'descending') : 'none');
       th.textContent = active ? `${base} ${dir === 1 ? '▲' : '▼'}` : base;
     });
 
@@ -4003,7 +4143,12 @@ html[data-contrast="high"] .dock-btn.active {
     return Number.isFinite(n) ? n : NaN;
   }
 
+  const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
   function handleCSVImport(file) {
+    if (!file || file.size > MAX_IMPORT_BYTES) {
+      showToast('CSV file exceeds the 25 MB local safety limit.');
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const parsed = parseCSV(String(reader.result || ''));
@@ -4108,7 +4253,14 @@ html[data-contrast="high"] .dock-btn.active {
   }
 
   function toCSV(headers, rows) {
-    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const esc = (v) => {
+      let s = String(v ?? '');
+      // Prevent CSV Formula Injection (DDE) while preserving valid negative numbers
+      if (/^[=+@\t\r]/.test(s) || (s.startsWith('-') && !Number.isFinite(Number(s)))) {
+        s = "'" + s;
+      }
+      return `"${s.replace(/"/g, '""')}"`;
+    };
     return [headers.map(esc).join(','), ...rows.map((r) => r.map(esc).join(','))].join('\n');
   }
 
@@ -4211,12 +4363,13 @@ html[data-contrast="high"] .dock-btn.active {
       if (state.activeTab === 'forensic') drawBenfordChart();
     });
 
-    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>AegisTwin Executive Report</title>
+    const safeBg = /^#[0-9a-fA-F]{3,8}$|^rgb\(\d+,\s*\d+,\s*\d+\)$/.test(pal.bgSolid) ? pal.bgSolid : '#0b1120';
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;"><title>AegisTwin Executive Report</title>
     <style>
       body{font-family:ui-sans-serif,system-ui,sans-serif;max-width:960px;margin:28px auto;padding:0 20px;color:#0f172a;background:#f8fafc;line-height:1.5}
       h1,h2{letter-spacing:-0.02em} .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
       .card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:14px} .val{font:700 1.4rem ui-monospace,monospace}
-      img{width:100%;border-radius:10px;border:1px solid #cbd5e1;background:${pal.bgSolid}}
+      img{width:100%;border-radius:10px;border:1px solid #cbd5e1;background:${safeBg}}
       table{width:100%;border-collapse:collapse;font-size:.86rem;background:#fff} th,td{padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:left}
       @media print{body{background:#fff}}
     </style></head><body>
@@ -4228,7 +4381,7 @@ html[data-contrast="high"] .dock-btn.active {
         <div class="card"><div>Savings Rate</div><div class="val">${a.savingsRate.toFixed(1)}%</div></div>
         <div class="card"><div>MC Survival</div><div class="val">${mc ? mc.survivalRate.toFixed(1) + '%' : '--'}</div></div>
       </div>
-      <h2>Cashflow Sankey</h2><div class="card" style="background:${pal.bgSolid}">${sankeyMarkup}</div>
+      <h2>Cashflow Sankey</h2><div class="card" style="background:${safeBg}">${sankeyMarkup}</div>
       <h2>Monthly Cashflow Trend</h2><img src="${imgTrend}" alt="Monthly Trend"/>
       <h2>Monte Carlo Stress-Test (${mc ? mc.totalPaths.toLocaleString() : 0} Paths • ${mc ? mc.years : 0} Years)</h2>
       <p>Median Real Wealth: <strong>${mc ? fmtCurrency(mc.median) : '--'}</strong> • Tail CVaR (95%): <strong>${mc ? fmtCurrency(mc.cvar95) : '--'}</strong></p>
@@ -4270,11 +4423,28 @@ html[data-contrast="high"] .dock-btn.active {
     showToast('Complete JSON bundle downloaded.');
   }
 
-  async function deriveAesKey(passphrase, salt) {
+  const VAULT_V2_ITERATIONS = 600000;
+  const VAULT_V2_AAD = new TextEncoder().encode('aegistwin-vault-v2');
+  const VALID_PROFILES = new Set(['freelancer', 'smb', 'grad']);
+
+  function evaluatePassphrase(pass) {
+    let score = 0;
+    if (pass.length >= 12) score++;
+    if (pass.length >= 16) score++;
+    if (/[a-z]/.test(pass) && /[A-Z]/.test(pass)) score++;
+    if (/\d/.test(pass)) score++;
+    if (/[^A-Za-z0-9]/.test(pass)) score++;
+    if (pass.length < 12) return { label: `Too short (${pass.length}/12 chars minimum)`, color: 'var(--bad)' };
+    if (score <= 2) return { label: 'Fair — add numbers or symbols', color: 'var(--warn)' };
+    if (score <= 4) return { label: 'Strong', color: 'var(--accent)' };
+    return { label: 'Very Strong', color: 'var(--good)' };
+  }
+
+  async function deriveAesKey(passphrase, salt, iterations = VAULT_V2_ITERATIONS) {
     const enc = new TextEncoder();
     const baseKey = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
     return crypto.subtle.deriveKey(
-      { name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' },
+      { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
       baseKey,
       { name: 'AES-GCM', length: 256 },
       false,
@@ -4288,10 +4458,10 @@ html[data-contrast="high"] .dock-btn.active {
       return;
     }
     const pass = $('vaultPass').value;
-    if (pass.length < 6) { showToast('Use a passphrase of at least 6 characters.'); return; }
+    if (pass.length < 12) { showToast('Use a passphrase of at least 12 characters.'); return; }
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const key = await deriveAesKey(pass, salt);
+    const key = await deriveAesKey(pass, salt, VAULT_V2_ITERATIONS);
     const payload = JSON.stringify({
       profileId: state.profileId,
       transactions: state.transactions,
@@ -4299,16 +4469,22 @@ html[data-contrast="high"] .dock-btn.active {
       mcParams: state.mcParams,
       merchantRules: state.merchantRules
     });
-    const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(payload));
+    const cipher = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: VAULT_V2_AAD },
+      key,
+      new TextEncoder().encode(payload)
+    );
     const pkg = {
-      format: 'aegistwin-vault-v1',
+      format: 'aegistwin-vault-v2',
+      iterations: VAULT_V2_ITERATIONS,
       salt: Array.from(salt),
       iv: Array.from(iv),
       data: Array.from(new Uint8Array(cipher))
     };
+    $('vaultPass').value = '';
     downloadBlob(new Blob([JSON.stringify(pkg)], { type: 'application/json' }), `aegistwin-${state.profileId}.aegis`);
     closeAllModals();
-    showToast('Encrypted .aegis vault downloaded.');
+    showToast('Encrypted .aegis v2 vault downloaded.');
   }
 
   async function importVault(file) {
@@ -4316,18 +4492,57 @@ html[data-contrast="high"] .dock-btn.active {
       showToast('Web Crypto requires HTTPS or localhost to decrypt .aegis vaults.');
       return;
     }
+    if (!file || file.size > MAX_IMPORT_BYTES) {
+      showToast('Vault file exceeds the 25 MB safety limit.');
+      return;
+    }
     const pass = $('vaultPass').value;
     if (pass.length < 6) { showToast('Enter your passphrase before selecting the .aegis file.'); return; }
     try {
       const pkg = JSON.parse(await file.text());
-      const key = await deriveAesKey(pass, new Uint8Array(pkg.salt));
-      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(pkg.iv) }, key, new Uint8Array(pkg.data));
+      const isV2 = pkg && pkg.format === 'aegistwin-vault-v2';
+      const isV1 = pkg && pkg.format === 'aegistwin-vault-v1';
+      if ((!isV2 && !isV1) || !Array.isArray(pkg.salt) || pkg.salt.length !== 16 || !Array.isArray(pkg.iv) || pkg.iv.length !== 12 || !Array.isArray(pkg.data) || !pkg.data.length) {
+        throw new Error('Invalid vault structure');
+      }
+      const iters = isV2 ? Math.min(2000000, Math.max(210000, Number(pkg.iterations) || VAULT_V2_ITERATIONS)) : 210000;
+      const key = await deriveAesKey(pass, new Uint8Array(pkg.salt), iters);
+      const alg = isV2
+        ? { name: 'AES-GCM', iv: new Uint8Array(pkg.iv), additionalData: VAULT_V2_AAD }
+        : { name: 'AES-GCM', iv: new Uint8Array(pkg.iv) };
+      const plain = await crypto.subtle.decrypt(alg, key, new Uint8Array(pkg.data));
       const restored = JSON.parse(new TextDecoder().decode(plain));
-      state.profileId = restored.profileId || 'freelancer';
-      state.transactions = restored.transactions || [];
-      state.killedSubs = new Set(restored.killedSubs || []);
-      if (restored.mcParams) Object.assign(state.mcParams, restored.mcParams);
-      if (restored.merchantRules) Object.assign(state.merchantRules, restored.merchantRules);
+      if (!restored || typeof restored !== 'object') throw new Error('Invalid payload');
+
+      state.profileId = VALID_PROFILES.has(restored.profileId) ? restored.profileId : 'freelancer';
+      if (Array.isArray(restored.transactions)) {
+        state.transactions = restored.transactions.slice(0, 100000).map((r, i) => ({
+          id: typeof r.id === 'string' ? r.id.slice(0, 64) : `v_${i}`,
+          date: parseDateToISO(r.date),
+          desc: String(r.desc || 'Transaction').slice(0, 200),
+          amount: Number.isFinite(Number(r.amount)) ? Number(Number(r.amount).toFixed(2)) : 0,
+          category: CATEGORIES.includes(r.category) ? r.category : 'Other'
+        }));
+      }
+      state.killedSubs = new Set(Array.isArray(restored.killedSubs) ? restored.killedSubs.filter((x) => typeof x === 'string') : []);
+      if (restored.mcParams && typeof restored.mcParams === 'object') {
+        const bounds = {
+          initial: [1000, 250000], contrib: [-2000, 10000], returnRate: [-5, 18],
+          vol: [4, 45], infl: [0, 14], shock: [0, 55], years: [3, 30], paths: [5000, 50000]
+        };
+        for (const [k, [lo, hi]] of Object.entries(bounds)) {
+          const val = Number(restored.mcParams[k]);
+          if (Number.isFinite(val)) state.mcParams[k] = Math.min(hi, Math.max(lo, val));
+        }
+      }
+      if (restored.merchantRules && typeof restored.merchantRules === 'object' && !Array.isArray(restored.merchantRules)) {
+        for (const [k, v] of Object.entries(restored.merchantRules)) {
+          if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && CATEGORIES.includes(v)) {
+            state.merchantRules[k] = v;
+          }
+        }
+      }
+      $('vaultPass').value = '';
       $('profileSelect').value = state.profileId;
       syncSlidersToState();
       refreshAll();
@@ -4336,6 +4551,28 @@ html[data-contrast="high"] .dock-btn.active {
     } catch (_) {
       showToast('Decryption failed — check your passphrase or file.');
     }
+  }
+
+  async function wipeLocalData() {
+    try {
+      localStorage.removeItem('aegis_merchant_rules');
+      localStorage.removeItem('aegis_theme');
+      localStorage.removeItem('aegis_contrast');
+    } catch (_) {}
+    try {
+      const db = await openIDB();
+      await new Promise((resolve) => {
+        const tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').clear();
+        tx.oncomplete = resolve;
+        tx.onerror = resolve;
+      });
+    } catch (_) {}
+    state.merchantRules = Object.create(null);
+    $('vaultPass').value = '';
+    loadSandbox('freelancer');
+    closeAllModals();
+    showToast('All local browser storage and cached workspace wiped.');
   }
 
   function openIDB() {
@@ -4401,7 +4638,13 @@ html[data-contrast="high"] .dock-btn.active {
   function switchTab(tabId) {
     state.activeTab = tabId;
     document.querySelectorAll('.module').forEach((m) => m.classList.toggle('active', m.id === `tab-${tabId}`));
-    document.querySelectorAll('.tab-btn, .dock-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      const isAct = b.dataset.tab === tabId;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-selected', String(isAct));
+      b.setAttribute('tabindex', isAct ? '0' : '-1');
+    });
+    document.querySelectorAll('.dock-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
     cancelDwell();
     vibrate(6);
     requestAnimationFrame(() => {
@@ -4500,6 +4743,39 @@ html[data-contrast="high"] .dock-btn.active {
         drawFn();
       }
     });
+
+    canvas.addEventListener('keydown', (e) => {
+      const count = getCount();
+      if (!count) return;
+      let idx = state.hover[hoverKey];
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        idx = idx < 0 ? 0 : Math.min(count - 1, idx + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        idx = idx < 0 ? count - 1 : Math.max(0, idx - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        idx = 0;
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        idx = count - 1;
+      } else if (e.key === 'Escape') {
+        idx = -1;
+      } else {
+        return;
+      }
+      if (state.hover[hoverKey] !== idx) {
+        state.hover[hoverKey] = idx;
+        drawFn();
+      }
+    });
+    canvas.addEventListener('blur', () => {
+      if (state.hover[hoverKey] !== -1) {
+        state.hover[hoverKey] = -1;
+        drawFn();
+      }
+    });
   }
 
   // Low-CPU dwell tooltip: uses pointerover/pointerout delegation instead of global every-pixel pointermove
@@ -4567,6 +4843,18 @@ html[data-contrast="high"] .dock-btn.active {
 
   ['pointerdown', 'scroll', 'wheel'].forEach((ev) => window.addEventListener(ev, cancelDwell, { passive: true }));
 
+  document.addEventListener('focusin', (e) => {
+    const target = e.target.closest ? e.target.closest('[data-desc]') : null;
+    if (!target || !target.matches(':focus-visible')) return;
+    cancelDwell();
+    dwellTarget = target;
+    const rect = target.getBoundingClientRect();
+    dwellTimer = setTimeout(() => {
+      if (dwellTarget === target) showDwell(target, rect.left + rect.width / 2, rect.bottom);
+    }, 450);
+  });
+  document.addEventListener('focusout', cancelDwell);
+
   const COMMANDS = [
     { label: 'Go to Overview & Sankey', group: 'Module', run: () => switchTab('overview') },
     { label: 'Go to Monte Carlo Stress-Tester', group: 'Module', run: () => switchTab('montecarlo') },
@@ -4582,7 +4870,8 @@ html[data-contrast="high"] .dock-btn.active {
     { label: 'Run Market Crash Stress Preset', group: 'Simulation', run: () => { switchTab('montecarlo'); applyPreset('crash'); } },
     { label: 'Run Rate Surge Stress Preset', group: 'Simulation', run: () => { switchTab('montecarlo'); applyPreset('ratesurge'); } },
     { label: 'Open Encrypted Local Vault', group: 'Security', run: () => openModal('modalVault') },
-    { label: 'Export Full Executive Report', group: 'Export', run: () => openModal('modalReport') }
+    { label: 'Export Full Executive Report', group: 'Export', run: () => openModal('modalReport') },
+    { label: 'View Keyboard Shortcuts (?)', group: 'Help', run: () => openModal('modalShortcuts') }
   ];
 
   let cmdIndex = 0;
@@ -4599,20 +4888,45 @@ html[data-contrast="high"] .dock-btn.active {
       </li>`).join('');
   }
 
+  let lastFocusedBeforeModal = null;
+
+  function getFocusableIn(container) {
+    return Array.from(container.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter((el) => el.offsetParent !== null);
+  }
+
   function openModal(id) {
-    closeAllModals();
+    const alreadyOpen = document.querySelector('.modal-backdrop.open');
+    if (!alreadyOpen) lastFocusedBeforeModal = document.activeElement;
+    closeAllModals(false);
     cancelDwell();
-    $(id).classList.add('open');
+    const modal = $(id);
+    modal.classList.add('open');
     if (id === 'modalCmd') {
       $('cmdInput').value = '';
       cmdIndex = 0;
       renderCmdList();
       setTimeout(() => $('cmdInput').focus(), 20);
+    } else if (id === 'modalVault') {
+      $('vaultPass').value = '';
+      $('vaultStrength').textContent = 'Passphrase strength: enter at least 12 characters';
+      $('vaultStrength').style.color = 'var(--text-muted)';
+      setTimeout(() => $('vaultPass').focus(), 20);
+    } else {
+      const focusables = getFocusableIn(modal);
+      if (focusables.length) setTimeout(() => focusables[0].focus(), 20);
     }
   }
 
-  function closeAllModals() {
+  function closeAllModals(restoreFocus = true) {
+    const wasOpen = document.querySelector('.modal-backdrop.open');
     document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open'));
+    if ($('vaultPass')) $('vaultPass').value = '';
+    if (restoreFocus && wasOpen && lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+      lastFocusedBeforeModal.focus();
+      lastFocusedBeforeModal = null;
+    }
   }
 
   function applyPreset(name) {
@@ -4646,6 +4960,7 @@ html[data-contrast="high"] .dock-btn.active {
       vibrate(8);
     });
 
+    $('btnShortcuts').addEventListener('click', () => openModal('modalShortcuts'));
     $('btnCmd').addEventListener('click', () => openModal('modalCmd'));
     $('btnVault').addEventListener('click', () => openModal('modalVault'));
     $('btnReport').addEventListener('click', () => openModal('modalReport'));
@@ -4655,7 +4970,23 @@ html[data-contrast="high"] .dock-btn.active {
       m.addEventListener('click', (e) => { if (e.target === m) closeAllModals(); });
     });
 
-    document.querySelectorAll('.tab-btn, .dock-btn').forEach((b) => {
+    const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+    tabBtns.forEach((b, idx) => {
+      b.addEventListener('click', () => switchTab(b.dataset.tab));
+      b.addEventListener('keydown', (e) => {
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabBtns.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + tabBtns.length) % tabBtns.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabBtns.length - 1;
+        if (next >= 0) {
+          e.preventDefault();
+          switchTab(tabBtns[next].dataset.tab);
+          tabBtns[next].focus();
+        }
+      });
+    });
+    document.querySelectorAll('.dock-btn').forEach((b) => {
       b.addEventListener('click', () => switchTab(b.dataset.tab));
     });
 
@@ -4774,11 +5105,18 @@ html[data-contrast="high"] .dock-btn.active {
     });
 
     document.querySelectorAll('table.ledger thead th[data-sort]').forEach((th) => {
-      th.addEventListener('click', () => {
+      const doSort = () => {
         const k = th.dataset.sort;
         if (state.ledgerSort.key === k) state.ledgerSort.dir *= -1;
         else { state.ledgerSort.key = k; state.ledgerSort.dir = k === 'date' || k === 'amount' ? -1 : 1; }
         renderLedger();
+      };
+      th.addEventListener('click', doSort);
+      th.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          doSort();
+        }
       });
     });
 
@@ -4825,8 +5163,14 @@ html[data-contrast="high"] .dock-btn.active {
     $('btnExportFullHtml').addEventListener('click', exportFullReportHTML);
     $('btnExportFullJson').addEventListener('click', exportFullReportJSON);
 
+    $('vaultPass').addEventListener('input', (e) => {
+      const res = evaluatePassphrase(e.target.value);
+      $('vaultStrength').textContent = `Passphrase strength: ${res.label}`;
+      $('vaultStrength').style.color = res.color;
+    });
     $('btnVaultExport').addEventListener('click', exportVault);
     $('btnVaultImport').addEventListener('click', () => $('vaultFileInput').click());
+    $('btnWipeLocal').addEventListener('click', wipeLocalData);
     $('vaultFileInput').addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) {
         importVault(e.target.files[0]);
@@ -4860,26 +5204,77 @@ html[data-contrast="high"] .dock-btn.active {
     });
 
     document.addEventListener('keydown', (e) => {
+      const openModalEl = document.querySelector('.modal-backdrop.open');
+
       if (e.key === 'Escape') {
         closeAllModals();
         cancelDwell();
         return;
       }
+
+      // Focus trap inside active modal
+      if (openModalEl && e.key === 'Tab') {
+        const focusables = getFocusableIn(openModalEl);
+        if (focusables.length) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
+
+      // Ctrl+K / Cmd+K opens Command Palette anywhere
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        openModal('modalCmd');
+        return;
+      }
+
+      if (openModalEl) return;
+
       const tag = document.activeElement ? document.activeElement.tagName : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
+      const tabs = ['overview', 'montecarlo', 'forensic', 'subs', 'ledger'];
       if (e.key === '/') {
         e.preventDefault();
         openModal('modalCmd');
+      } else if (e.key === '?') {
+        e.preventDefault();
+        openModal('modalShortcuts');
       } else if (e.key === 't' || e.key === 'T') {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         applyThemeAndContrast();
       } else if (e.key === 'c' || e.key === 'C') {
         state.contrast = state.contrast === 'high' ? 'standard' : 'high';
         applyThemeAndContrast();
+      } else if (e.key === 'v' || e.key === 'V') {
+        e.preventDefault();
+        openModal('modalVault');
+      } else if (e.key === 'e' || e.key === 'E') {
+        e.preventDefault();
+        openModal('modalReport');
+      } else if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        switchTab('ledger');
+        setTimeout(() => $('ledgerSearch').focus(), 20);
+      } else if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        switchTab('ledger');
+        setTimeout(() => $('qaDesc').focus(), 20);
+      } else if (e.key === '[' || e.key === ']') {
+        e.preventDefault();
+        const cur = tabs.indexOf(state.activeTab);
+        const next = e.key === ']' ? (cur + 1) % tabs.length : (cur - 1 + tabs.length) % tabs.length;
+        switchTab(tabs[next]);
       } else if (e.key >= '1' && e.key <= '5') {
-        const tabs = ['overview', 'montecarlo', 'forensic', 'subs', 'ledger'];
         switchTab(tabs[Number(e.key) - 1]);
       }
     });
